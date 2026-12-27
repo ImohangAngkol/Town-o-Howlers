@@ -14,7 +14,7 @@ Open [the local lobby](http://127.0.0.1:3000). If you already have it running, g
 
 ## Try it by yourself
 
-1. Enter **Andrew** and select **Create room**. The six-character code identifies your room.
+1. Select **Create Room** on the left, enter **Andrew** and create the room. The six-character code identifies your room.
 2. Select **Open guest tab**. In that new tab enter **Julz** and select **Join room**. Use the link to create a fresh session instead of duplicating the existing tab.
 3. Both tabs should show two players. In Andrew's tab select **Test private roles**. One player sees Werewolf and the other sees Seer. Both count down to the same deadline.
 4. Refresh Julz's tab. The same player, card and countdown should return. After 30 seconds both tabs return to the lobby with no cards visible.
@@ -46,4 +46,4 @@ Run all automated checks with `npm.cmd test`. They start temporary servers on se
 
 Abby's first set covers Villager, Werewolf, Hunter, Seer and Body Guard, plus one neutral card back. Use the same back for every hidden role. Julz can build the card component with text placeholders while Abby draws.
 
-The scenery in `server/preview/` is temporary lobby test artwork. Abby decides the final visual direction and supplies the game art for `client/public/art/`.
+Abby painted the main menu background in [images/menu.png](images/menu.png). The matching title and menu controls live in `server/preview/`. [scene.js](server/preview/scene.js) draws the three fires, sparks and watching eyes on a separate canvas in the painting's original 1900 × 1080 coordinates. Keep the PNG and canvas aligned when changing the layout. Settings lets players turn off motion or hide the eyes.

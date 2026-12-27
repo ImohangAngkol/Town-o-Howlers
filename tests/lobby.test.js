@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { once } from "node:events";
+import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { io } from "socket.io-client";
 import { createApp } from "../server/app.js";
@@ -54,8 +55,24 @@ async function setup(t, options) {
 
   const create = (name = "Andrew") => request("/rooms", name);
   const join = (code, name, status) => request(`/rooms/${code}/join`, name, status);
-  return { create, join, open, socketFor, request };
+  return { create, join, open, socketFor, request, url };
 }
+
+test("the menu serves Abby's original painting and its animation assets", async t => {
+  const { url } = await setup(t);
+  const html = await (await fetch(url)).text();
+  for (const path of ["/images/menu.png", "/title.svg", "/scene.js"]) {
+    assert.ok(html.includes(path));
+    const response = await fetch(url + path);
+    assert.equal(response.status, 200);
+    if (path === "/images/menu.png") {
+      assert.equal(response.headers.get("content-type"), "image/png");
+      const painting = await readFile(new URL("../images/menu.png", import.meta.url));
+      assert.deepEqual(Buffer.from(await response.arrayBuffer()), painting);
+    }
+  }
+  assert.equal((await fetch(url + "/plank.svg")).status, 200);
+});
 
 async function waitFor(check) {
   for (let i = 0; i < 150; i++) {

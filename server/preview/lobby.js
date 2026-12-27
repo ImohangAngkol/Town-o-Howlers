@@ -5,6 +5,20 @@ const key = "howlers-seat";
 const invite = new URLSearchParams(location.search).get("room");
 let joining = false;
 let socket, room, me;
+let opener = $("createMode");
+
+function show(page) {
+  const isMenu = page === "menu";
+  $("menu").hidden = !isMenu;
+  $("pages").hidden = isMenu;
+  $("back").hidden = page === "lobby";
+  for (const id of ["welcome", "guide", "settings", "lobby"]) {
+    $(id).hidden = page !== id;
+  }
+  $("error").textContent = "";
+  if (isMenu) opener.focus({ preventScroll: true });
+  else if (page !== "lobby") $("back").focus({ preventScroll: true });
+}
 
 function status(text, online) {
   $("status").textContent = text;
@@ -13,14 +27,15 @@ function status(text, online) {
 
 function mode(join) {
   joining = join;
-  $("createMode").setAttribute("aria-pressed", !join);
-  $("joinMode").setAttribute("aria-pressed", join);
+  opener = $(join ? "joinMode" : "createMode");
+  show("welcome");
   $("codeField").hidden = !join;
+  $("code").disabled = !join;
   $("code").required = join;
-  $("submit").textContent = join ? "Join room" : "Create room";
+  $("formTitle").textContent = $("submit").textContent = join ? "Join Room" : "Create Room";
   $("hint").textContent = join ? "Enter the six-character code from the host."
     : "Testing solo? Create a room, then open a guest tab.";
-  $("error").textContent = "";
+  if (matchMedia("(pointer: fine)").matches) $("name").focus();
 }
 
 function updateClock() {
@@ -34,8 +49,7 @@ function render() {
   const host = me.id === room.hostId;
   const testing = room.phase === "preview";
   const ready = room.players.length >= 2 && room.players.every(p => p.connected);
-  $("welcome").hidden = true;
-  $("lobby").hidden = false;
+  if ($("lobby").hidden) show("lobby");
   $("roomCode").textContent = room.code;
   $("guest").href = "/?room=" + room.code;
   $("guest").hidden = testing || room.players.length === CAPACITY;
@@ -73,8 +87,8 @@ function reset(message = "") {
   socket = room = me = null;
   $("roster").replaceChildren();
   $("card").textContent = "";
-  $("lobby").hidden = true;
-  $("welcome").hidden = false;
+  if (message) mode(joining);
+  else show("menu");
   $("submit").disabled = false;
   $("error").textContent = message;
   status("Server online", true);
@@ -107,6 +121,22 @@ function connect(token) {
 
 $("createMode").onclick = () => mode(false);
 $("joinMode").onclick = () => mode(true);
+for (const id of ["guide", "settings"]) {
+  $(id + "Mode").onclick = event => {
+    opener = event.currentTarget;
+    show(id);
+  };
+}
+$("back").onclick = () => {
+  if ($("submit").disabled) return;
+  if (invite) history.replaceState(null, "", location.pathname);
+  show("menu");
+};
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !$("pages").hidden && !$("back").hidden) {
+    $("back").click();
+  }
+});
 $("code").oninput = event => { event.target.value = event.target.value.toUpperCase(); };
 $("enter").onsubmit = async event => {
   event.preventDefault();

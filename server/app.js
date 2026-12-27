@@ -32,7 +32,10 @@ export function createApp(options = {}) {
   });
   io.on("connection", socket => lobby.connect(socket, socket.data.session));
 
-  // Serve only the test page and shared message names, never the whole repository.
+  // Abby's other source drawings in images/ stay private.
+  app.get("/images/menu.png", (req, res) => {
+    res.sendFile(fileURLToPath(new URL("../images/menu.png", import.meta.url)));
+  });
   app.use("/contracts", express.static(fileURLToPath(new URL("../shared/contracts/", import.meta.url))));
   app.use(express.static(fileURLToPath(new URL("./preview/", import.meta.url))));
   app.use((err, req, res, next) => {

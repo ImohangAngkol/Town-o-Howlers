@@ -3,70 +3,92 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0a1728">
-  <title>Town o Howlers · Lobby test</title>
+  <meta name="theme-color" content="#120e0c">
+  <title>Town o Howlers</title>
   <link rel="icon" href="data:,">
+  <link rel="preload" as="image" href="/images/menu.png">
   <link rel="stylesheet" href="/style.css">
   <script defer src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/scene.js"></script>
   <script type="module" src="/lobby.js"></script>
 </head>
 <body>
-  <header>
-    <div class="mark">
-      <svg width="25" height="25" viewBox="0 0 24 24" aria-hidden="true">
-        <path fill="currentColor" d="M11 1a11 11 0 1 0 12 13A10 10 0 0 1 11 1M18 1l1.4 3.6L23 6l-3.6 1.4L18 11l-1.4-3.6L13 6l3.6-1.4Z"/>
-      </svg>
-      Lobby test
+  <div class="scene" aria-hidden="true">
+    <div class="village">
+      <img src="/images/menu.png" width="1900" height="1080" alt="" fetchpriority="high">
+      <canvas id="fire" width="1900" height="1080"></canvas>
     </div>
-    <div id="status" role="status">Checking server</div>
-  </header>
+    <div class="mist"></div>
+  </div>
   <main>
-    <h1>Town <i>o</i> Howlers</h1>
-    <div class="ornament" aria-hidden="true">✦</div>
-    <section class="panel" id="welcome">
-      <nav aria-label="Lobby options">
-        <button type="button" id="createMode" aria-pressed="true">Create room</button>
-        <button type="button" id="joinMode" aria-pressed="false">Join room</button>
-      </nav>
-      <form id="enter">
-        <label for="name">Player name</label>
-        <input id="name" name="name" placeholder="Your nickname" maxlength="20" autocomplete="off" required>
-        <div id="codeField" hidden>
-          <label for="code">Room code</label>
-          <input id="code" name="room" maxlength="6" minlength="6" placeholder="6 characters" autocomplete="off" autocapitalize="characters" spellcheck="false">
+    <h1><img src="/title.svg" width="620" height="320" alt="Town o Howlers"></h1>
+    <nav id="menu" aria-label="Main menu">
+      <button class="plank" id="createMode">Create Room</button>
+      <button class="plank" id="joinMode">Join Room</button>
+      <button class="plank" id="guideMode">How to Play</button>
+      <button class="plank" id="settingsMode">Settings</button>
+    </nav>
+
+    <div class="panel" id="pages" hidden>
+      <button type="button" id="back"><span aria-hidden="true">←</span> Menu</button>
+      <section id="welcome" hidden>
+        <h2 id="formTitle">Create Room</h2>
+        <form id="enter">
+          <label for="name">Player name</label>
+          <input id="name" name="name" placeholder="Your nickname" maxlength="20" autocomplete="off" required>
+          <div id="codeField" hidden>
+            <label for="code">Room code</label>
+            <input id="code" name="room" maxlength="6" minlength="6" placeholder="6 characters" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
+          <button class="plank" id="submit">Create Room</button>
+        </form>
+        <p class="hint" id="hint"></p>
+      </section>
+
+      <section id="guide" hidden>
+        <h2>How to Play</h2>
+        <p><strong>Gather the town.</strong> Create a room and share the code. Playing solo? Open a guest tab to try a second seat.</p>
+        <p><strong>Keep your role secret.</strong> At night the wolf hunts, the Seer investigates and the Body Guard can protect a player.</p>
+        <p><strong>Find the wolf.</strong> Discuss the night and vote. The village wins when no wolves remain. Wolves win when they equal or outnumber the living villagers.</p>
+        <p class="notice">In this preview, 2–6 players can try private roles for 30 seconds. Night actions and voting are still in development.</p>
+      </section>
+
+      <section id="settings" hidden>
+        <h2>Settings</h2>
+        <label class="setting">Animated scenery <input id="motion" type="checkbox"></label>
+        <label class="setting">Eyes in the dark <input id="watcher" type="checkbox"></label>
+        <label class="setting" id="fullscreenRow">Full screen <input id="fullscreen" type="checkbox"></label>
+        <p class="hint">Turn off animated scenery for a still menu with steady torchlight.</p>
+      </section>
+
+      <section id="lobby" hidden>
+        <div class="row">
+          <div>
+            <div class="kicker">Room code</div>
+            <button id="copy" title="Copy room code" aria-label="Copy room code">
+              <span id="roomCode"></span>
+              <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
+                <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/>
+              </svg>
+            </button>
+          </div>
+          <a id="guest" rel="noopener noreferrer" target="_blank">Open guest tab ↗</a>
         </div>
-        <button class="primary" id="submit">Create room</button>
-      </form>
-      <p class="hint" id="hint">Testing solo? Create a room, then open a guest tab.</p>
-    </section>
-    <section class="panel" id="lobby" hidden>
-      <div class="row">
-        <div>
-          <div class="kicker">Room code</div>
-          <button id="copy" title="Copy room code" aria-label="Copy room code">
-            <span id="roomCode"></span>
-            <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" aria-hidden="true">
-              <rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16H3V3h13v1"/>
-            </svg>
-          </button>
+        <div id="preview" hidden>
+          <div><div class="kicker">Your private role</div><strong id="card"></strong></div>
+          <span id="clock" role="timer"></span>
         </div>
-        <a id="guest" rel="noopener noreferrer" target="_blank">Open guest tab ↗</a>
-      </div>
-      <div id="preview" hidden>
-        <div>
-          <div class="kicker">Your private role</div>
-          <strong id="card"></strong>
-        </div>
-        <span id="clock" role="timer"></span>
-      </div>
-      <div class="row roster-heading"><strong>Players</strong><span id="count"></span></div>
-      <ul id="roster"></ul>
-      <label id="option"><input type="checkbox" id="guard"> Include Body Guard with six players</label>
-      <button class="primary" id="test">Test private roles</button>
-      <p class="hint" id="help"></p>
-      <button type="button" id="leave">Leave room</button>
-    </section>
-    <p id="error" role="alert"></p>
+        <div class="row roster-heading"><strong>Players</strong><span id="count"></span></div>
+        <ul id="roster"></ul>
+        <label id="option"><input type="checkbox" id="guard"> Include Body Guard with six players</label>
+        <button class="plank" id="test">Test private roles</button>
+        <p class="hint" id="help"></p>
+        <button type="button" id="leave">Leave room</button>
+      </section>
+      <p id="error" role="alert"></p>
+      <div id="status" role="status">Checking server</div>
+    </div>
   </main>
+  <footer>Menu art by <b>Abby</b></footer>
 </body>
 </html>
