@@ -1,0 +1,24 @@
+{
+  "room:state": {
+    "code": "WULF42",
+    "hostId": "p1",
+    "players": [
+      { "id": "p1", "name": "Andrew", "alive": true, "connected": true },
+      { "id": "p2", "name": "Julz", "alive": true, "connected": true }
+    ],
+    "bodyGuard": false,
+    "round": 0,
+    "phase": "preview",
+    "turnId": "example-preview",
+    "endsAt": 1798352400000,
+    "eliminated": [],
+    "winner": null
+  },
+  "player:state": {
+    "id": "p2",
+    "role": "Seer",
+    "gold": 3,
+    "allowed": [],
+    "result": null
+  }
+}

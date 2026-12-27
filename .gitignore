@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+*.log
+tmp/
+# Team planning documents, screenshots and the local starter archive
+/output/

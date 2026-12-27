@@ -1,0 +1,175 @@
+import { CAPACITY, EVENTS } from "/contracts/events.js";
+
+const $ = id => document.getElementById(id);
+const key = "howlers-seat";
+const invite = new URLSearchParams(location.search).get("room");
+let joining = false;
+let socket, room, me;
+
+function status(text, online) {
+  $("status").textContent = text;
+  $("status").classList.toggle("online", online);
+}
+
+function mode(join) {
+  joining = join;
+  $("createMode").setAttribute("aria-pressed", !join);
+  $("joinMode").setAttribute("aria-pressed", join);
+  $("codeField").hidden = !join;
+  $("code").required = join;
+  $("submit").textContent = join ? "Join room" : "Create room";
+  $("hint").textContent = join ? "Enter the six-character code from the host."
+    : "Testing solo? Create a room, then open a guest tab.";
+  $("error").textContent = "";
+}
+
+function updateClock() {
+  if (!room?.endsAt) return;
+  const remaining = Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000));
+  $("clock").textContent = `0:${String(remaining).padStart(2, "0")}`;
+}
+
+function render() {
+  if (!room || !me) return;
+  const host = me.id === room.hostId;
+  const testing = room.phase === "preview";
+  const ready = room.players.length >= 2 && room.players.every(p => p.connected);
+  $("welcome").hidden = true;
+  $("lobby").hidden = false;
+  $("roomCode").textContent = room.code;
+  $("guest").href = "/?room=" + room.code;
+  $("guest").hidden = testing || room.players.length === CAPACITY;
+  $("preview").hidden = !testing;
+  $("card").textContent = me.role ?? "";
+  updateClock();
+  $("count").textContent = `${room.players.length} / ${CAPACITY}`;
+  $("roster").replaceChildren(...room.players.map(player => {
+    const item = document.createElement("li");
+    const name = document.createElement("span");
+    const tag = document.createElement("small");
+    name.textContent = player.name + (player.id === me.id ? " (you)" : "");
+    tag.textContent = !player.connected ? "Reconnecting" : player.id === room.hostId ? "Host" : "";
+    item.append(name, tag);
+    item.classList.toggle("away", !player.connected);
+    return item;
+  }));
+  $("guard").checked = room.bodyGuard;
+  $("guard").disabled = !host || !socket.connected;
+  $("option").hidden = testing;
+  $("test").hidden = !host;
+  $("test").disabled = !socket.connected || (!ready && !testing);
+  $("test").textContent = testing ? "End test" : "Test private roles";
+  let help = host ? "Open a guest tab or share the code with another local player."
+    : "The host can start the role test once everyone is connected.";
+  if (host && ready) help = "Check private cards and the shared timer for 30 seconds.";
+  if (room.players.some(p => !p.connected)) help = "Waiting for a player to reconnect.";
+  if (testing) help = "Role test only. Cards clear when the timer ends.";
+  $("help").textContent = help;
+}
+
+function reset(message = "") {
+  sessionStorage.removeItem(key);
+  socket?.disconnect();
+  socket = room = me = null;
+  $("roster").replaceChildren();
+  $("card").textContent = "";
+  $("lobby").hidden = true;
+  $("welcome").hidden = false;
+  $("submit").disabled = false;
+  $("error").textContent = message;
+  status("Server online", true);
+}
+
+function connect(token) {
+  sessionStorage.setItem(key, token);
+  status("Connecting", false);
+  $("submit").disabled = true;
+  socket = window.io({ auth: { token } });
+  socket.on("connect", () => {
+    status("Connected", true);
+    $("error").textContent = "";
+  });
+  // The server sends public state first, then the matching private view.
+  // Draw both in one pass so a new phase never uses the previous card.
+  socket.on(EVENTS.room, state => { room = state; });
+  socket.on(EVENTS.player, state => { me = state; render(); });
+  socket.on("disconnect", reason => {
+    if (reason === "io server disconnect") return reset("Your seat is no longer active in this tab.");
+    if (reason === "io client disconnect") return;
+    status("Reconnecting", false);
+    render();
+  });
+  socket.on("connect_error", error => {
+    if (!socket.active) return reset(error.message);
+    status("Reconnecting", false);
+  });
+}
+
+$("createMode").onclick = () => mode(false);
+$("joinMode").onclick = () => mode(true);
+$("code").oninput = event => { event.target.value = event.target.value.toUpperCase(); };
+$("enter").onsubmit = async event => {
+  event.preventDefault();
+  $("error").textContent = "";
+  $("submit").disabled = true;
+  const code = $("code").value.trim().toUpperCase();
+  const path = joining ? `/rooms/${encodeURIComponent(code)}/join` : "/rooms";
+  try {
+    const response = await fetch(path, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: $("name").value }),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      $("error").textContent = data.error;
+      $("submit").disabled = false;
+      return;
+    }
+    connect(data.token);
+  } catch {
+    $("error").textContent = "Could not connect. Check that the server is running.";
+    $("submit").disabled = false;
+    status("Server offline", false);
+  }
+};
+
+async function send(event, payload = {}) {
+  $("error").textContent = "";
+  try {
+    const ack = await socket.timeout(3500).emitWithAck(event, payload);
+    if (ack.ok) return true;
+    $("error").textContent = ack.error;
+  } catch {
+    $("error").textContent = "The server did not reply. Try again.";
+  }
+  render();
+  return false;
+}
+
+$("copy").onclick = async () => {
+  try {
+    await navigator.clipboard.writeText(room.code);
+    $("roomCode").textContent = "Copied!";
+    setTimeout(() => { if (room) $("roomCode").textContent = room.code; }, 1000);
+  } catch {
+    $("error").textContent = "Copy this room code manually: " + room.code;
+  }
+};
+$("guard").onchange = () => send(EVENTS.settings, { bodyGuard: $("guard").checked });
+$("test").onclick = () => send(room.phase === "preview" ? EVENTS.stopPreview : EVENTS.preview);
+$("leave").onclick = async () => {
+  if (!socket.connected || await send(EVENTS.leave)) reset();
+};
+
+setInterval(updateClock, 250);
+if (invite) {
+  $("code").value = invite.toUpperCase().slice(0, 6);
+  mode(true);
+}
+const saved = sessionStorage.getItem(key);
+if (saved) connect(saved);
+else {
+  fetch("/health").then(response => {
+    if (!socket) status(response.ok ? "Server online" : "Server offline", response.ok);
+  }).catch(() => status("Server offline", false));
+}
