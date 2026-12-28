@@ -1,4 +1,5 @@
 import { CAPACITY, EVENTS } from "/contracts/events.js";
+import { createMatchView } from "./match.js";
 
 const $ = id => document.getElementById(id);
 const key = "howlers-seat";
@@ -6,18 +7,21 @@ const invite = new URLSearchParams(location.search).get("room");
 let joining = false;
 let socket, room, me;
 let opener = $("createMode");
+const match = createMatchView(send);
 
 function show(page) {
   const isMenu = page === "menu";
   $("menu").hidden = !isMenu;
   $("pages").hidden = isMenu;
-  $("back").hidden = page === "lobby";
-  for (const id of ["welcome", "guide", "settings", "lobby"]) {
+  const seated = page === "lobby" || page === "match";
+  $("back").hidden = seated;
+  $("leave").hidden = !seated;
+  for (const id of ["welcome", "guide", "settings", "lobby", "match"]) {
     $(id).hidden = page !== id;
   }
   $("error").textContent = "";
   if (isMenu) opener.focus({ preventScroll: true });
-  else if (page !== "lobby") $("back").focus({ preventScroll: true });
+  else if (!seated) $("back").focus({ preventScroll: true });
 }
 
 function status(text, online) {
@@ -34,18 +38,25 @@ function mode(join) {
   $("code").required = join;
   $("formTitle").textContent = $("submit").textContent = join ? "Join Room" : "Create Room";
   $("hint").textContent = join ? "Enter the six-character code from the host."
-    : "Testing solo? Create a room, then open a guest tab.";
+    : "Playing solo? You can fill the other seats with bots.";
   if (matchMedia("(pointer: fine)").matches) $("name").focus();
 }
 
 function updateClock() {
   if (!room?.endsAt) return;
   const remaining = Math.max(0, Math.ceil((room.endsAt - Date.now()) / 1000));
-  $("clock").textContent = `0:${String(remaining).padStart(2, "0")}`;
+  $(room.matchId ? "countdown" : "clock").textContent = `0:${String(remaining).padStart(2, "0")}`;
 }
 
 function render() {
   if (!room || !me) return;
+  if (room.matchId) {
+    if ($("match").hidden) show("match");
+    match.render(room, me, socket.connected);
+    updateClock();
+    return;
+  }
+  if (!$("match").hidden) match.clear();
   const host = me.id === room.hostId;
   const testing = room.phase === "preview";
   const ready = room.players.length >= 2 && room.players.every(p => p.connected);
@@ -70,23 +81,31 @@ function render() {
   $("guard").checked = room.bodyGuard;
   $("guard").disabled = !host || !socket.connected;
   $("option").hidden = testing;
-  $("test").hidden = !host;
+  const full = room.players.length === CAPACITY;
+  $("start").hidden = testing || !host;
+  $("start").disabled = !socket.connected || room.players.some(p => !p.connected);
+  $("start").textContent = full ? "Start Game" : "Play with Bots";
+  $("soloOptions").hidden = testing || !host || room.players.length !== 1;
+  $("test").hidden = !host || (!testing && room.players.length < 2);
   $("test").disabled = !socket.connected || (!ready && !testing);
   $("test").textContent = testing ? "End test" : "Test private roles";
-  let help = host ? "Open a guest tab or share the code with another local player."
-    : "The host can start the role test once everyone is connected.";
-  if (host && ready) help = "Check private cards and the shared timer for 30 seconds.";
+  const empty = CAPACITY - room.players.length;
+  let help = host ? (full ? "All six players are ready." :
+    `Invite friends or fill ${empty} open ${empty === 1 ? "seat" : "seats"} with practice bots.`)
+    : "Waiting for the host to start.";
   if (room.players.some(p => !p.connected)) help = "Waiting for a player to reconnect.";
   if (testing) help = "Role test only. Cards clear when the timer ends.";
   $("help").textContent = help;
 }
 
 function reset(message = "") {
+  match.clear();
   sessionStorage.removeItem(key);
   socket?.disconnect();
   socket = room = me = null;
   $("roster").replaceChildren();
   $("card").textContent = "";
+  $("practiceRole").value = "";
   if (message) mode(joining);
   else show("menu");
   $("submit").disabled = false;
@@ -185,7 +204,17 @@ $("copy").onclick = async () => {
     $("error").textContent = "Copy this room code manually: " + room.code;
   }
 };
-$("guard").onchange = () => send(EVENTS.settings, { bodyGuard: $("guard").checked });
+$("guard").onchange = () => {
+  if (!$("guard").checked && $("practiceRole").value === "Body Guard") $("practiceRole").value = "";
+  send(EVENTS.settings, { bodyGuard: $("guard").checked });
+};
+$("practiceRole").onchange = () => {
+  if ($("practiceRole").value === "Body Guard" && !room.bodyGuard) send(EVENTS.settings, { bodyGuard: true });
+};
+$("start").onclick = () => send(EVENTS.start, {
+  fillBots: room.players.length < CAPACITY,
+  role: room.players.length === 1 ? $("practiceRole").value : "",
+});
 $("test").onclick = () => send(room.phase === "preview" ? EVENTS.stopPreview : EVENTS.preview);
 $("leave").onclick = async () => {
   if (!socket.connected || await send(EVENTS.leave)) reset();

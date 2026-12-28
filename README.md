@@ -1,6 +1,6 @@
 # Town o Howlers
 
-**Andrew's first milestone is a live six-seat lobby.** Two or more players can test a private role and one server-controlled 30-second countdown. This is a connection test. Real match rules, chat, voting, results and database storage are still to come.
+**Play a six-seat match with one to six people.** Andrew's server runs the lobby, private messages, shared clock and match flow. The current rules, bots, game screen and result storage are temporary so the team can test together while building the final versions.
 
 ## Run it on Windows
 
@@ -12,13 +12,19 @@ npm.cmd start
 
 Open [the local lobby](http://127.0.0.1:3000). If you already have it running, go straight to the link. Press Ctrl+C in the server terminal to stop it. For automatic restarts while editing, use `npm.cmd run dev` in place of the start command. Restarts clear the rooms.
 
-## Try it by yourself
+## Play your first round
 
-1. Select **Create Room** on the left, enter **Andrew** and create the room. The six-character code identifies your room.
-2. Select **Open guest tab**. In that new tab enter **Julz** and select **Join room**. Use the link to create a fresh session instead of duplicating the existing tab.
-3. Both tabs should show two players. In Andrew's tab select **Test private roles**. One player sees Werewolf and the other sees Seer. Both count down to the same deadline.
-4. Refresh Julz's tab. The same player, card and countdown should return. After 30 seconds both tabs return to the lobby with no cards visible.
-5. Repeat with up to six seats. The host can enable Body Guard for the six-seat test. Use **Leave room** to free a seat immediately.
+1. Select **Create Room**, enter a nickname and create the room.
+2. Set **Practice role** to **Seer** and select **Play with Bots**. Five bots join you. They choose legal targets at random and use a scripted chat prompt.
+3. Select a bot and press **Inspect · 1 gold**, then **Next phase**. In the morning only you see the inspected role. **Hide** covers your card and private actions.
+4. Continue through discussion, voting and the verdict. If you are eliminated you can still watch. Solo practice lets you skip any timer. Skipping before you act forfeits that action.
+5. When a side wins, select **Return to Lobby**. Try another role or invite people. The server keeps up to 100 results in memory and loses them on restart.
+
+## Test with other players
+
+Use **Open guest tab** in the lobby to join under another name on this computer. Each tab needs a different seat. Refresh to reconnect to the same seat. With two to five people, **Play with Bots** fills the remaining seats. With six, use **Start Game**. Role selection and timer skipping are solo only.
+
+For a quick connection check, use **Test private roles** with two to six players. This separate 30-second test returns everyone to the lobby automatically. Try refreshing one tab and checking its role and countdown.
 
 The server listens on this computer only by default. The localhost link works here. Running separate copies on two laptops creates two independent servers. A teammate can test independently with their own copy. To test together later, all browsers will need to reach the same server.
 
@@ -30,17 +36,22 @@ Run all automated checks with `npm.cmd test`. They start temporary servers on se
 | --- | --- |
 | [server/index.js](server/index.js) | Starts the HTTP server. `HOST` defaults to `127.0.0.1` and `PORT` defaults to `3000`. |
 | [server/app.js](server/app.js) | Receives a name and optional room code through Express. Checks the private session before opening Socket.IO. |
-| [server/rooms/lobby.js](server/rooms/lobby.js) | `create` and `join` reserve seats. `connect` handles the host controls. `publish` separates the public roster from each private card. |
+| [server/rooms/lobby.js](server/rooms/lobby.js) | Reserves seats, handles host controls, reconnects guests and runs the short card preview. |
+| [server/rooms/match.js](server/rooms/match.js) | Checks turn IDs, runs phase timers, separates private data and saves the result. |
 | [shared/contracts](shared/contracts/README.md) | Request shapes, sample data, event names and the Vite proxy for Julz. |
-| [tests/lobby.test.js](tests/lobby.test.js) | Real HTTP and Socket.IO clients check six seats, privacy, role tests, reconnection and cleanup. |
+| [tests/lobby.test.js](tests/lobby.test.js) | HTTP and Socket.IO tests cover solo practice, a timed six-player match, failed saves, retries and rematches. |
 
-## What each person can start now
+## Replacing the placeholders
 
-- **Andrew** keeps ownership of the server. Next, connect a separate `game:start` event to Ronie's `startGame(roster, settings)`. Require a host and six connected seats. Give the new match a unique ID. Keep the two-player test separate.
-- **Julz** builds React in `client/`. Use [the example client](server/preview/lobby.js) to connect to this API. The test page in `server/preview/` stays independent.
-- **Ronie** creates `server/engine/` and tests role dealing with six plain player records and `{ bodyGuard: false }`. Return the private deal only to the server.
-- **Robert** builds `server/db/` and tests `saveMatch(summary)` against PostgreSQL. The lobby runs entirely in memory while this work is in progress.
-- **Abby** is the game artist. She draws the characters, card faces and backs, portraits, backgrounds, icons and other illustrations. She also designs the screen layouts. Julz implements the layouts in React and integrates her artwork.
+| Owner | Current stand-in | Next handoff |
+| --- | --- | --- |
+| Andrew | [Match controller](server/rooms/match.js) uses defaults in `server/placeholders/` | Pass either replacement to `createApp({ engine, store })` in [server/index.js](server/index.js). Each can be integrated independently. Run the tests after each change. |
+| Ronie | [Temporary rules](server/placeholders/engine.js) and [rule tests](tests/placeholder.test.js) | Implement the engine in `server/engine/`. Keep `startGame`, `act`, `advancePhase`, `publicView`, `playerView` and `outcomes`. Actions and phase changes update the game in place. Return an error string for a rejected action. |
+| Robert | [Memory store](server/placeholders/matches.js) | Implement async `saveMatch(summary)` and `getMatch(id)` in `server/db/` using PostgreSQL. Save six outcomes in one transaction. Test duplicate saves and a read after restart. Run the multiplayer tests for QA. |
+| Julz | [Lobby client](server/preview/lobby.js) and [game screen](server/preview/match.js) | Build the React screens in `client/` using the [API guide](shared/contracts/README.md). Keep private information on the correct player's screen. |
+| Abby | Labeled card spaces in [the preview](server/preview/index.html) | Draw the characters, cards, portraits, backgrounds and icons. Give Julz the screen layouts and exports for integration. |
+
+The result passed to Robert contains `{ id, roomCode, endedAt, winningFaction, players }`. Each player has `{ seatId, won, eliminatedRound }`. Use the match ID as the unique key. Every retry sends the same summary.
 
 ## Artwork handoff
 

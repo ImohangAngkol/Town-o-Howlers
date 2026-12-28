@@ -8,6 +8,7 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="/images/menu.png">
   <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/match.css">
   <script defer src="/socket.io/socket.io.js"></script>
   <script type="module" src="/scene.js"></script>
   <script type="module" src="/lobby.js"></script>
@@ -47,10 +48,10 @@
 
       <section id="guide" hidden>
         <h2>How to Play</h2>
-        <p><strong>Gather the town.</strong> Create a room and share the code. Playing solo? Open a guest tab to try a second seat.</p>
-        <p><strong>Keep your role secret.</strong> At night the wolf hunts, the Seer investigates and the Body Guard can protect a player.</p>
+        <p><strong>Gather the town.</strong> Start with six players or fill empty seats with practice bots. When playing alone you can choose a role and skip timers.</p>
+        <p><strong>Keep your role secret.</strong> At night the wolf hunts, the Seer investigates for one gold and the Body Guard can protect a player. An eliminated Hunter may spend three gold on a final shot.</p>
         <p><strong>Find the wolf.</strong> Discuss the night and vote. The village wins when no wolves remain. Wolves win when they equal or outnumber the living villagers.</p>
-        <p class="notice">In this preview, 2–6 players can try private roles for 30 seconds. Night actions and voting are still in development.</p>
+        <p class="notice">Each player starts with 3 gold and earns 1 for each full round survived. A tied vote eliminates nobody. Roles stay hidden after elimination.</p>
       </section>
 
       <section id="settings" hidden>
@@ -80,12 +81,72 @@
         </div>
         <div class="row roster-heading"><strong>Players</strong><span id="count"></span></div>
         <ul id="roster"></ul>
-        <label id="option"><input type="checkbox" id="guard"> Include Body Guard with six players</label>
-        <button class="plank" id="test">Test private roles</button>
+        <label id="option"><input type="checkbox" id="guard"> Include the Body Guard</label>
+        <label id="soloOptions" class="row">Practice role
+          <select id="practiceRole">
+            <option value="">Random</option>
+            <option>Werewolf</option><option>Seer</option><option>Hunter</option>
+            <option>Villager</option><option>Body Guard</option>
+          </select>
+        </label>
+        <button class="plank" id="start">Start Game</button>
         <p class="hint" id="help"></p>
-        <button type="button" id="leave">Leave room</button>
+        <button class="plank" id="test">Test private roles</button>
+      </section>
+      <section id="match" aria-label="Match" hidden>
+        <div class="row matchHead">
+          <div>
+            <div class="kicker" id="matchInfo"></div>
+            <h2 id="phase" aria-live="polite"></h2>
+          </div>
+          <div id="countdown" role="timer"></div>
+        </div>
+        <div class="table">
+          <aside class="roleHand">
+            <div class="row">
+              <span class="kicker">Private card</span>
+              <button id="conceal">Hide</button>
+            </div>
+            <div class="roleFace" id="roleFace">
+              <div class="artSlot" aria-hidden="true">
+                <span id="initial"></span>
+                <small>Art placeholder</small>
+              </div>
+              <div>
+                <h3 id="roleName"></h3>
+                <div id="balance"></div>
+                <p id="roleHint"></p>
+              </div>
+            </div>
+            <div id="privateResult" aria-live="polite" hidden></div>
+          </aside>
+          <div class="playArea">
+            <p id="notice"></p>
+            <h3 id="prompt"></h3>
+            <div id="seats" aria-label="Players"></div>
+            <div id="discussion" hidden>
+              <div role="log" id="messages"></div>
+              <form id="compose">
+                <input id="chatText" aria-label="Message" placeholder="Speak to the village…" autocomplete="off" maxlength="200" required>
+                <button id="sendChat">Send</button>
+              </form>
+            </div>
+            <div id="decision" hidden>
+              <button class="plank" id="act"></button>
+              <button id="pass" hidden>Pass</button>
+            </div>
+            <p id="actionState" role="status"></p>
+            <div id="finished" hidden>
+              <p class="hint" id="saveState"></p>
+              <button id="retrySave" hidden>Retry save</button>
+              <button class="plank" id="rematch">Return to Lobby</button>
+            </div>
+          </div>
+        </div>
+        <button id="next" hidden>Next phase →</button>
       </section>
       <p id="error" role="alert"></p>
+      <button type="button" id="leave" hidden>Leave room</button>
       <div id="status" role="status">Checking server</div>
     </div>
   </main>

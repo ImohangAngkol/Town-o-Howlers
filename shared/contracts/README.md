@@ -1,4 +1,4 @@
-# Lobby API for Andrew and Julz
+# Lobby and match API for Andrew and Julz
 
 All paths use the same origin. [events.js](events.js) exports the names the test client uses. [example.json](example.json) is a sample of the two messages received by one player. For a mock countdown, replace the sample deadline with `Date.now() + 30000`. The sample contains no usable session token.
 
@@ -14,7 +14,7 @@ Send JSON with `Content-Type: application/json`. A player name must be unique in
 
 Both seat requests return `{ code, playerId, token }`. Send only the code to another player. Every seat receives its own token. Store it in that tab's `sessionStorage` and reuse it on refresh. Keep it out of URLs, logs, public rosters and Git. A new connection using the same token replaces the previous connection. A dropped connection reserves the seat for two minutes. Leaving revokes it immediately.
 
-Errors return `{ error }`. Expect 400 for invalid input, 404 for unknown room codes and 409 for duplicate names, full rooms or a test already in progress.
+Errors return `{ error }`. Expect 400 for invalid input, 404 for unknown room codes and 409 for duplicate names, full rooms or a preview or match already in progress.
 
 ## 2. Connect the browser
 
@@ -43,10 +43,15 @@ Register handlers for `room:state`, `player:state` and `connect_error` before ca
 
 | Server event | Audience | Fields |
 | --- | --- | --- |
-| `room:state` | Everyone in this room | `code, hostId, players, bodyGuard, round, phase, turnId, endsAt, eliminated, winner` |
-| `player:state` | Just this seat | `id, role, gold, allowed, result` |
+| `room:state` | Everyone in this room | `code, hostId, players, bodyGuard, round, phase, turnId, endsAt, eliminated, winner`. Matches add `matchId, practice, solo, notice, chat, saveStatus`. |
+| `player:state` | Just this seat | `id, role, gold, allowed, result`. Matches add `choice`. |
+| `chat:message` | Everyone in the match | `id, playerId, name, text` |
 
-The server sends the public view and then the matching private view on every change. Compare `player.id` with `room.hostId` to display host controls. A player record in the public roster has only `id, name, alive, connected`. The lobby has no deadline. During a test, display `Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))`. Only the server ends the phase.
+The server sends public updates followed by the corresponding private view. It also sends private updates alone after night actions, Hunter decisions and ballots. Render after receiving `player:state`. Compare `player.id` with `room.hostId` for host controls. Public player records contain `id, name, alive, connected` and, during matches, `bot`.
+
+Use `room.chat` as the discussion log. It holds the latest 50 messages and clears on a phase change. If you also listen for `chat:message`, deduplicate by message ID. The private `result` is a Seer's `{ name, role }` or null. A submitted `choice` is `{ action, targetId }` or null.
+
+Phases run from `night` through `morning`, `discussion`, `voting` and `verdict`. After morning or verdict the server can change the phase to `end` with a winner of `Village` or `Werewolves`. The lobby and end screen have no deadline. Otherwise display `Math.max(0, Math.ceil((endsAt - Date.now()) / 1000))`. Only the server ends the phase.
 
 ## 4. Send commands
 
@@ -57,9 +62,19 @@ Use `await socket.timeout(3500).emitWithAck(event, payload)` and handle `{ ok: t
 | `room:settings` | `{ bodyGuard: true }` or `{ bodyGuard: false }` | Host in the lobby |
 | `preview:start` | `{}` | Host with 2 to 6 seats, all connected |
 | `preview:stop` | `{}` | Host |
+| `game:start` | `{}` for six people or `{ fillBots: true }` for fewer | Host with every reserved seat connected. Solo only, add an optional `role` such as `"Seer"`. Enable Body Guard before selecting that role. |
+| `night:act` | `{ turnId, action, targetId }` | Player with `attack`, `inspect` or `protect` in `allowed` |
+| `hunter:act` | `{ turnId, targetId }` | Hunter with `shoot` in `allowed`. Use null to pass. |
+| `chat:send` | `{ turnId, text }` | Living players during discussion, up to 200 characters |
+| `vote:cast` | `{ turnId, targetId }` | Living players during voting, once per player |
+| `practice:advance` | `{ turnId }` | Solo host can skip the rest of the current timer |
+| `game:retrySave` | `{ turnId }` | Host when `saveStatus` is `failed` |
+| `game:rematch` | `{ turnId }` | Host after the game ends. Returns people to the lobby and clears bots. Start again for a fresh match ID. |
 | `room:leave` | `{}` | Any guest. Clear the saved token and disconnect. |
 
-The test shuffles private cards and shows sample gold. It expires after 30 seconds or when a player leaves. If the host leaves, the next connected guest becomes host. Real `game:start`, `game:rematch`, `night:act`, `hunter:act`, `chat:send` and `vote:cast` are planned. The current server does not handle them yet.
+Use the latest `room.turnId` in each turn command. Targets are living player IDs. Only the Body Guard can choose their own ID. Each phase has a new turn ID, even on a rematch. Ignore stale controls as soon as a new phase arrives.
+
+The separate card preview expires after 30 seconds or when a player leaves. When a player leaves an active match or their two-minute reconnection window expires, a bot takes over until the match ends. If the host leaves, the next connected guest becomes host. The last person leaving closes the room.
 
 ## 5. Connect Vite during development
 
@@ -70,6 +85,7 @@ server: {
   proxy: {
     "/rooms": "http://127.0.0.1:3000",
     "/health": "http://127.0.0.1:3000",
+    "/contracts": "http://127.0.0.1:3000",
     "/socket.io": { target: "http://127.0.0.1:3000", ws: true },
   },
 },

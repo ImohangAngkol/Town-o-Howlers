@@ -1,5 +1,7 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
 import { CAPACITY, EVENTS } from "../../shared/contracts/events.js";
+import { createMatchController } from "./match.js";
+import { deal } from "../placeholders/engine.js";
 
 const alphabet = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 
@@ -25,17 +27,6 @@ function roomCode() {
   return Array.from({ length: 6 }, () => alphabet[randomInt(alphabet.length)]).join("");
 }
 
-// Temporary cards for checking delivery. Ronie's game engine owns the actual deal.
-function previewCards(count, bodyGuard) {
-  const cards = ["Werewolf", "Seer", "Hunter", "Villager", "Villager",
-    bodyGuard ? "Body Guard" : "Villager"].slice(0, count);
-  for (let i = cards.length - 1; i > 0; i--) {
-    const j = randomInt(i + 1);
-    [cards[i], cards[j]] = [cards[j], cards[i]];
-  }
-  return cards;
-}
-
 // Whitelist every public field. Sessions, sockets and cards stay on the server.
 function publicState(room) {
   return {
@@ -54,7 +45,7 @@ function publicState(room) {
   };
 }
 
-function publish(room) {
+function publishLobby(room) {
   const state = publicState(room);
   for (const seat of room.seats) {
     if (!seat.socket) continue;
@@ -74,16 +65,24 @@ function clearPreview(room) {
   room.preview = null;
 }
 
-export function createLobby({ previewMs = 30_000, graceMs = 120_000 } = {}) {
+export function createLobby({ previewMs = 30_000, graceMs = 120_000, ...options } = {}) {
   const rooms = new Map();
   const sessions = new Map();
+  const matches = createMatchController(publish, options);
+
+  function publish(room) {
+    if (room.match) matches.publishMatch(room);
+    else publishLobby(room);
+  }
 
   function leave(room, seat) {
     if (!sessions.delete(seat.token)) return;
     clearTimeout(seat.expiry);
     room.seats = room.seats.filter(other => other !== seat);
+    room.match?.retired.add(seat.id);
     clearPreview(room);
     if (!room.seats.length) {
+      matches.clear(room);
       rooms.delete(room.code);
       return;
     }
@@ -99,6 +98,7 @@ export function createLobby({ previewMs = 30_000, graceMs = 120_000 } = {}) {
   }
 
   function addSeat(room, name) {
+    if (room.match) throw new LobbyError("Wait for the host to reopen the lobby.", 409);
     if (room.preview) throw new LobbyError("Wait for the role test to finish.", 409);
     if (room.seats.length >= CAPACITY) throw new LobbyError("This room is full.", 409);
     if (room.seats.some(seat => seat.name.toLowerCase() === name.toLowerCase())) {
@@ -141,36 +141,47 @@ export function createLobby({ previewMs = 30_000, graceMs = 120_000 } = {}) {
       publish(room);
     });
 
-    function handle(event, execute) {
+    function handle(event, execute, { hostOnly = true, privateUpdate = false } = {}) {
       socket.on(event, (data, reply) => {
         if (typeof data === "function") reply = data;
         const ack = typeof reply === "function" ? reply : () => {};
         if (socket !== seat.socket || !sessions.has(seat.token)) {
           return ack({ ok: false, error: "Session expired." });
         }
-        if (event !== EVENTS.leave && room.hostId !== seat.id) {
+        if (hostOnly && room.hostId !== seat.id) {
           return ack({ ok: false, error: "Only the host can do that." });
         }
         const error = execute(data);
         if (error) return ack({ ok: false, error });
         ack({ ok: true });
         if (event === EVENTS.leave) socket.disconnect(true);
+        else if (privateUpdate) matches.sendPrivate(room, seat);
         else publish(room);
       });
     }
 
-    handle(EVENTS.leave, () => leave(room, seat));
+    handle(EVENTS.leave, () => leave(room, seat), { hostOnly: false });
+    for (const event of [EVENTS.start, EVENTS.advance, EVENTS.rematch, EVENTS.retry]) {
+      handle(event, data => matches.command(room, seat, event, data));
+    }
+    for (const event of [EVENTS.night, EVENTS.hunter, EVENTS.chat, EVENTS.vote]) {
+      handle(event, data => matches.command(room, seat, event, data), {
+        hostOnly: false, privateUpdate: event !== EVENTS.chat,
+      });
+    }
     handle(EVENTS.settings, data => {
+      if (room.match) return "Settings are locked during a match.";
       if (room.preview) return "Settings are locked until the test ends.";
       if (typeof data?.bodyGuard !== "boolean") return "Choose on or off for Body Guard.";
       room.bodyGuard = data.bodyGuard;
     });
     handle(EVENTS.preview, () => {
+      if (room.match) return "Finish the game first.";
       if (room.preview) return "A role test is already running.";
       if (room.seats.length < 2 || room.seats.some(other => !other.socket)) {
         return "Connect at least two players and wait for all seats to be online.";
       }
-      const cards = previewCards(room.seats.length, room.bodyGuard);
+      const cards = deal(room.seats.length, room.bodyGuard);
       room.preview = {
         id: randomUUID(),
         cards: new Map(room.seats.map((other, i) => [other.id, cards[i]])),
@@ -181,13 +192,17 @@ export function createLobby({ previewMs = 30_000, graceMs = 120_000 } = {}) {
         }, previewMs).unref(),
       };
     });
-    handle(EVENTS.stopPreview, () => clearPreview(room));
+    handle(EVENTS.stopPreview, () => {
+      if (!room.preview) return "There is no role test running.";
+      clearPreview(room);
+    });
     publish(room);
   }
 
   function close() {
     for (const room of rooms.values()) {
       clearPreview(room);
+      matches.clear(room);
       for (const seat of room.seats) clearTimeout(seat.expiry);
     }
     sessions.clear();

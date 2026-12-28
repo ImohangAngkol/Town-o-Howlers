@@ -185,3 +185,118 @@ test("a lost connection only reserves a seat for the reconnect grace period", as
   await waitFor(() => guest.room.players.length === 1);
   assert.equal(guest.room.hostId, guest.me.id);
 });
+
+test("solo practice fills only free seats and restores a private choice on refresh", async t => {
+  const { create, open, join } = await setup(t);
+  const host = await open(await create("Briar"));
+  assert.equal((await host.send("game:start")).ok, false);
+  assert.equal((await host.send("game:start", { fillBots: true, role: "Body Guard" })).ok, false);
+  assert.ok((await host.send("game:start", { fillBots: true, role: "Seer" })).ok);
+  await waitFor(() => host.room.phase === "night");
+  const { code, players, turnId, endsAt } = host.room;
+  assert.equal(new Set(players.map(p => p.name)).size, 6);
+  assert.equal(players.filter(p => p.bot).length, 5);
+  assert.equal(host.me.role, "Seer");
+  await join(code, "Late", 409);
+  const target = players[1];
+  const move = { turnId, action: "inspect", targetId: target.id };
+  assert.ok((await host.send("night:act", move)).ok);
+  host.socket.disconnect();
+  const back = await open(host.session);
+  assert.equal(back.me.gold, 2);
+  assert.equal(back.me.choice.targetId, target.id);
+  assert.equal(back.room.endsAt, endsAt);
+  assert.equal((await back.send("night:act", move)).ok, false);
+  assert.ok((await back.send("practice:advance", { turnId })).ok);
+  await waitFor(() => back.room.phase === "morning" && back.me.result);
+  assert.equal(back.me.result.name, target.name);
+  assert.equal((await back.send("practice:advance", { turnId })).ok, false);
+  assert.equal((await back.send("game:rematch", { turnId: back.room.turnId })).ok, false);
+});
+
+test("two humans cannot choose roles or skip timers, and a bot fills a vacated seat", async t => {
+  const { create, join, open } = await setup(t);
+  const host = await open(await create());
+  const guest = await open(await join(host.room.code, "Julz"));
+  assert.equal((await guest.send("game:start", { fillBots: true })).ok, false);
+  assert.equal((await host.send("game:start", { fillBots: true, role: "Hunter" })).ok, false);
+  assert.ok((await host.send("game:start", { fillBots: true })).ok);
+  await waitFor(() => guest.room.matchId && host.room.matchId);
+  assert.equal(host.room.players.filter(p => p.bot).length, 4);
+  assert.equal((await host.send("practice:advance", { turnId: host.room.turnId })).ok, false);
+  assert.ok((await host.send("room:leave")).ok);
+  await waitFor(() => guest.room.hostId === guest.me.id);
+  assert.equal(guest.room.players.filter(p => p.bot).length, 5);
+  assert.equal(guest.room.matchId, host.room.matchId);
+});
+
+test("six clients play through a timed match, retry a failed save and start again", async t => {
+  const attempts = [];
+  const store = {
+    async saveMatch(summary) {
+      attempts.push(structuredClone(summary));
+      if (attempts.length === 1) throw new Error("Database offline");
+    },
+    async getMatch(id) { return attempts.find(row => row.id === id); },
+  };
+  const { create, join, open } = await setup(t, {
+    store, phaseMs: { night: 1100, morning: 250, discussion: 1000, voting: 1000, verdict: 250 },
+  });
+  const host = await open(await create());
+  const players = [host];
+  for (const name of ["Julz", "Robert", "Abby", "Ronie", "Guest"]) {
+    players.push(await open(await join(host.room.code, name)));
+  }
+  const allIn = phase => waitFor(() => players.every(p => p.room.phase === phase));
+  assert.ok((await host.send("room:settings", { bodyGuard: true })).ok);
+  assert.ok((await host.send("game:start")).ok);
+  await allIn("night");
+  const { turnId, matchId } = host.room;
+  assert.ok(matchId);
+  assert.equal(host.room.practice, false);
+  assert.ok(players.every(p => p.room.endsAt === host.room.endsAt));
+  const wolf = players.find(p => p.me.role === "Werewolf");
+  const seer = players.find(p => p.me.role === "Seer");
+  const victim = players.find(p => p.me.role === "Villager");
+  const inspect = { turnId, action: "inspect", targetId: wolf.me.id };
+  assert.equal((await victim.send("night:act", inspect)).ok, false);
+  assert.ok((await wolf.send("night:act", { turnId, action: "attack", targetId: victim.me.id })).ok);
+  assert.ok((await seer.send("night:act", inspect)).ok);
+  assert.equal((await seer.send("night:act", inspect)).ok, false);
+  await allIn("discussion");
+  assert.equal(seer.me.result.role, "Werewolf");
+  assert.ok(players.every(p => p === seer || p.me.result === null));
+  const chat = { turnId: host.room.turnId, text: "I checked a card." };
+  assert.equal((await victim.send("chat:send", chat)).ok, false);
+  assert.ok((await seer.send("chat:send", chat)).ok);
+  await waitFor(() => players.every(p => p.room.chat[0]?.playerId === seer.me.id));
+  await allIn("voting");
+  assert.deepEqual(host.room.chat, []);
+  const ballot = { turnId: host.room.turnId, targetId: wolf.me.id };
+  assert.equal((await seer.send("vote:cast", { ...ballot, turnId })).ok, false);
+  assert.ok((await seer.send("vote:cast", ballot)).ok);
+  assert.equal((await seer.send("vote:cast", ballot)).ok, false);
+  await allIn("end");
+  await waitFor(() => host.room.saveStatus === "failed");
+  assert.equal(host.room.winner, "Village");
+  assert.ok(players.every(p => p.room.endsAt === null));
+  for (const state of host.updates) {
+    assert.doesNotMatch(JSON.stringify(state), /"(role|gold|choice|result|targetId|token)":/);
+  }
+  const end = { turnId: host.room.turnId };
+  assert.equal((await players[1].send("game:retrySave", end)).ok, false);
+  assert.ok((await host.send("game:retrySave", end)).ok);
+  await waitFor(() => host.room.saveStatus === "saved");
+  assert.equal(attempts.length, 2);
+  assert.deepEqual(attempts[0], attempts[1]);
+  assert.equal(attempts[0].players.length, 6);
+  assert.equal(attempts[0].id, matchId);
+  assert.equal((await players[1].send("game:rematch", end)).ok, false);
+  assert.ok((await host.send("game:rematch", end)).ok);
+  await allIn("lobby");
+  assert.ok(players.every(p => p.me.role === null && p.me.result === null));
+  assert.ok((await host.send("game:start")).ok);
+  await allIn("night");
+  assert.notEqual(host.room.matchId, matchId);
+  assert.notEqual(host.room.turnId, turnId);
+});
