@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 import { io } from "socket.io-client";
 import { createApp } from "../server/app.js";
+import { CARDS } from "../shared/contracts/cards.js";
 
 async function setup(t, options) {
   const app = createApp(options);
@@ -72,6 +73,23 @@ test("the menu serves Abby's original painting and its animation assets", async 
     }
   }
   assert.equal((await fetch(url + "/plank.svg")).status, 200);
+});
+
+test("role cards serve only published artwork and keep the original PNGs intact", async t => {
+  const { url } = await setup(t);
+  assert.equal(CARDS.Villager.image, "card_villager.png");
+  assert.equal(CARDS.Werewolf.image, "card_werewolf.png");
+  for (const { image, hint } of Object.values(CARDS)) {
+    assert.ok(hint);
+    if (!image) continue;
+    const response = await fetch(url + "/images/" + image);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type"), /^image\//);
+    const original = await readFile(new URL("../images/" + image, import.meta.url));
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), original);
+  }
+  assert.equal((await fetch(url + "/images/")).status, 404);
+  assert.equal((await fetch(url + "/images/unpublished.png")).status, 404);
 });
 
 async function waitFor(check) {

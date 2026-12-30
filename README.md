@@ -55,6 +55,8 @@ The result passed to Robert contains `{ id, roomCode, endedAt, winningFaction, p
 
 ## Artwork handoff
 
-Abby's first set covers Villager, Werewolf, Hunter, Seer and Body Guard, plus one neutral card back. Use the same back for every hidden role. Julz can build the card component with text placeholders while Abby draws.
+Select **Role Cards** from the main menu to browse the five roles. Click or tap a card to enlarge it. Abby's [Villager](images/card_villager.png) and [Werewolf](images/card_werewolf.png) cards appear in the gallery, the private lobby test and the corresponding player's hand. Seer, Hunter and Body Guard have labeled placeholders. **Hide** uses the same neutral back for every role.
+
+When Abby finishes another card, put its export in `images/`, add its filename as the role's `image` field in [cards.js](shared/contracts/cards.js) and restart the server. Julz can reuse this list in React. The server only serves the menu and listed cards from that directory.
 
 Abby painted the main menu background in [images/menu.png](images/menu.png). The matching title and menu controls live in `server/preview/`. [scene.js](server/preview/scene.js) draws the three fires, sparks and watching eyes on a separate canvas in the painting's original 1900 × 1080 coordinates. Keep the PNG and canvas aligned when changing the layout. Settings lets players turn off motion or hide the eyes.

@@ -1,4 +1,4 @@
-/* Temporary game table. All artwork outside the menu is represented by text. */
+/* Temporary game table. Shared role artwork lives in cards.css. */
 #soloOptions { margin: 12px 0 18px; color: var(--faded); font-size: 14px; }
 #practiceRole {
   padding: 7px 9px; border: 1px solid var(--stroke); border-radius: 4px;
@@ -33,22 +33,10 @@ main:has(#match:not([hidden])) h1 { display: none; }
 #match h3 { font: bold 23px/1.2 Georgia, serif; margin: 0 0 15px; color: var(--cream); }
 .roleHand { min-width: 0; text-align: center; }
 #conceal { font-size: 14px; padding: 4px; }
-.roleFace {
-  background: linear-gradient(155deg, #67391f, #392012 65%, #482714);
-  border: 1px solid #cb8850; border-radius: 10px;
-  box-shadow: inset 0 0 0 4px #2d160d, inset 0 0 0 5px #865335, 0 6px 18px #0d070637;
-  padding: 19px 15px; margin-top: 6px;
-}
-.roleFace.covered { background: #1b1110; }
-.artSlot { color: var(--gold); }
-#initial {
-  display: grid; place-items: center; width: 64px; aspect-ratio: 1; margin: 2px auto 9px;
-  border: 1px solid #d7965e; border-radius: 50%; font: bold 34px Georgia, serif;
-  background: #200e0b77; box-shadow: inset 0 0 0 4px #593220;
-}
-.artSlot small { display: block; color: var(--faded); font-size: 11px; margin-bottom: 13px; }
-#match #roleName { margin-bottom: 3px; }
-#balance { font-size: 14px; font-weight: 700; color: var(--gold); }
+.roleFace { margin-top: 4px; }
+#handCard { width: min(100%, clamp(150px, 23svh, 215px)); margin: 0 auto 9px; }
+#match #roleName { display: inline; margin: 0; }
+#balance { display: inline; margin-left: 6px; font-size: 14px; font-weight: 700; color: var(--gold); }
 #roleHint, #privateResult, #actionState, #notice { margin: 10px 0 0; font-size: 14px; color: #edd7bb; }
 #privateResult, #notice {
   padding: 10px 14px; border-left: 3px solid #dfa461;
@@ -98,10 +86,9 @@ main:has(#match:not([hidden])) h1 { display: none; }
   .table { display: flex; flex-direction: column; padding: 10px 0; gap: 12px; }
   .matchHead { padding-bottom: 10px; }
   #phase { font-size: clamp(18px, 5.25vw, 24px); text-wrap: balance; }
-  .roleFace { padding: 14px; display: flex; align-items: center; gap: 16px; text-align: left; margin-top: 0; }
-  .artSlot { flex: none; width: 66px; text-align: center; }
-  .artSlot small { font-size: 10px; margin-bottom: 0; }
-  #initial { width: 44px; margin: 0 auto 4px; font-size: 25px; }
+  .roleFace { display: flex; align-items: center; gap: 16px; text-align: left; margin-top: 0; }
+  #handCard { flex: none; width: min(28%, 102px); margin: 0; }
+  #balance { display: block; margin: 3px 0 0; }
   #match #roleName, #match h3 { font-size: 19px; }
   #roleHint, #notice, #actionState { margin-top: 5px; font-size: 13px; }
   #notice { margin: 0 0 9px; }

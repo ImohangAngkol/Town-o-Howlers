@@ -1,0 +1,105 @@
+/* Keep the full frame of Abby's 1200 × 1867 card, including the bottom seal. */
+.cardArt {
+  display: block; width: 100%; aspect-ratio: 1200 / 1867; container-type: inline-size;
+  position: relative; filter: drop-shadow(0 6px 7px #08020488);
+}
+.cardArt img { display: block; width: 100%; height: 100%; object-fit: contain; }
+button.cardArt:enabled { cursor: zoom-in; }
+button.cardArt:disabled { opacity: 1; }
+.cardArt[data-face="Werewolf"] { filter: drop-shadow(0 0 14px #c2342448) drop-shadow(0 9px 8px #08020499); }
+.cardArt[data-face="Seer"] { --tint: #422c46; }
+.cardArt[data-face="Hunter"] { --tint: #334134; }
+.cardArt[data-face="Body Guard"] { --tint: #2a3545; }
+.cardArt[data-face="back"] { --tint: #281c19; }
+.placeholder {
+  position: absolute; inset: 2%; border: 1px solid #d6975e; border-radius: 5cqi;
+  background: radial-gradient(ellipse at 50% 33%, var(--tint, #623822), #180e0d 92%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 12cqi; text-align: center; color: #ffda9c;
+  box-shadow: inset 0 0 0 3cqi #150c0a, inset 0 0 0 calc(3cqi + 1px) #ab764e;
+}
+.placeholder span {
+  display: grid; place-items: center; width: 52%; aspect-ratio: 1; border-radius: 50%;
+  border: 1px solid #d79960; font: bold 30cqi Georgia, serif;
+  box-shadow: 0 0 0 2cqi #180d0b, 0 0 0 calc(2cqi + 1px) #a06b45;
+  background: #120b0a63; text-shadow: 0 3px 2px #120707;
+}
+.placeholder small { max-width: 86%; font-size: clamp(10px, 7cqi, 17px); line-height: 1.2; }
+
+/* The gallery contains every role, with no connection to a room or its deal. */
+body:has(#cards:not([hidden])) .scene::after {
+  background: radial-gradient(ellipse at 50% 40%, #210d0994, #090407ef 91%);
+}
+main:has(#cards:not([hidden])) { margin: auto; width: min(92vw, 1120px); padding: 24px 0 62px; }
+main:has(#cards:not([hidden])) h1 { display: none; }
+#pages:has(#cards:not([hidden])) {
+  border: none; box-shadow: none; outline: none; background: none; padding: 0;
+}
+#pages:has(#cards:not([hidden])) #back {
+  position: absolute; top: 8px; left: 2%; margin: 0; text-shadow: 0 2px 4px black;
+}
+#cards { text-align: center; text-shadow: 0 2px 5px #160707; }
+#cardsTitle {
+  margin: 0; font-size: clamp(36px, 4vw, 56px);
+  display: flex; align-items: center; justify-content: center; gap: 22px;
+}
+#cardsTitle::before, #cardsTitle::after {
+  content: ""; width: 11%; height: 1px; background: linear-gradient(90deg, transparent, #dc9257);
+}
+#cardsTitle::after { transform: scaleX(-1); }
+#cards p { color: #f1d4b3; margin: 8px 0 0; }
+#deck {
+  display: flex; gap: 2%; align-items: center; justify-content: center;
+  margin: clamp(42px, 8svh, 90px) 0 24px;
+}
+#deck figure { width: 17.5%; margin: 0; }
+#deck figure:nth-child(3) { width: 21%; }
+#deck figcaption {
+  font: bold clamp(18px, 1.8vw, 25px) Georgia, serif;
+  margin-top: 16px; color: var(--cream);
+}
+#deck .cardArt:is(:hover,:focus-visible) { filter: drop-shadow(0 0 13px #ff983f88); }
+
+/* An enlarged private card is closed and cleared when its source is cleared. */
+#cardViewer {
+  width: min(92vw, 520px); max-width: none; max-height: 98svh; padding: 24px 32px;
+  background: radial-gradient(ellipse at top, #442017, #150d0c 86%); color: var(--cream);
+  border-radius: 12px; border: 1px solid #ac663e; text-align: center;
+  box-shadow: 0 18px 70px #000b, inset 0 0 0 5px #170c09, inset 0 0 0 6px #9c5e365e;
+}
+#cardViewer::backdrop { background: #080305d9; backdrop-filter: blur(5px); }
+#cardViewer form { position: absolute; right: 7px; top: 7px; z-index: 1; }
+#cardViewer button { font: 30px/1 Georgia, serif; width: 44px; height: 44px; }
+#largeCard { width: min(90%, max(115px, (96svh - 170px) * .64275)); margin: 0 auto; }
+#cardTitle { margin: 10px 0 4px; }
+#cardAbility { color: #efd6b1; margin: 0 auto; max-width: 38ch; }
+@media (prefers-reduced-motion: no-preference) {
+  body:not(.still) button.cardArt { transition: transform .18s ease, filter .18s; }
+  body:not(.still) button.cardArt:enabled:is(:hover,:focus-visible) { transform: translateY(-3%) scale(1.035); }
+  body:not(.still) #cardViewer[open] { animation: revealCard .2s ease-out; }
+  @keyframes revealCard { from { opacity: 0; transform: translateY(12px) scale(.96); } }
+}
+@media (max-width: 760px) {
+  #pages:has(#cards:not([hidden])) #back { position: static; }
+  #cards p { font-size: 14px; }
+  #deck { flex-wrap: wrap; gap: 24px 3%; margin: 28px 0 0; }
+  #deck figure { width: 30%; max-width: 158px; }
+  #deck figure:first-child, #deck figure:nth-child(3) { order: -1; }
+  #deck figure:nth-child(3) { width: 33%; max-width: 174px; }
+  #deck figcaption { font-size: clamp(15px, 4vw, 20px); margin-top: 8px; }
+}
+@media (max-width: 400px) {
+  #preview { gap: 8px; padding: 7px; }
+  #card { font-size: 18px; }
+  #preview .kicker { font-size: 10px; }
+  #clock { font-size: 17px; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  #cardViewer[open] {
+    display: grid; width: min(92vw, 620px); grid-template-columns: 41% 1fr; gap: 6px 22px;
+    padding: 16px 30px 16px 16px;
+  }
+  #largeCard { width: min(100%, 54svh); grid-row: span 2; }
+  #cardTitle { align-self: end; }
+  #cardAbility { font-size: 14px; }
+}

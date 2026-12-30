@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import { Server } from "socket.io";
 import { createLobby, LobbyError } from "./rooms/lobby.js";
+import { CARDS } from "../shared/contracts/cards.js";
 
 export function createApp(options = {}) {
   const app = express();
@@ -33,9 +34,11 @@ export function createApp(options = {}) {
   io.on("connection", socket => lobby.connect(socket, socket.data.session));
 
   // Abby's other source drawings in images/ stay private.
-  app.get("/images/menu.png", (req, res) => {
-    res.sendFile(fileURLToPath(new URL("../images/menu.png", import.meta.url)));
-  });
+  const cardImages = Object.values(CARDS).map(card => card.image).filter(Boolean);
+  for (const filename of ["menu.png", ...cardImages]) {
+    const path = fileURLToPath(new URL(`../images/${filename}`, import.meta.url));
+    app.get(`/images/${filename}`, (req, res) => res.sendFile(path));
+  }
   app.use("/contracts", express.static(fileURLToPath(new URL("../shared/contracts/", import.meta.url))));
   app.use(express.static(fileURLToPath(new URL("./preview/", import.meta.url))));
   app.use((err, req, res, next) => {

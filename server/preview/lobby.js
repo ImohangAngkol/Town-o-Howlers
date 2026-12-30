@@ -1,5 +1,6 @@
 import { CAPACITY, EVENTS } from "/contracts/events.js";
 import { createMatchView } from "./match.js";
+import { setCard, showDeck } from "./cards.js";
 
 const $ = id => document.getElementById(id);
 const key = "howlers-seat";
@@ -16,9 +17,10 @@ function show(page) {
   const seated = page === "lobby" || page === "match";
   $("back").hidden = seated;
   $("leave").hidden = !seated;
-  for (const id of ["welcome", "guide", "settings", "lobby", "match"]) {
+  for (const id of ["welcome", "guide", "cards", "settings", "lobby", "match"]) {
     $(id).hidden = page !== id;
   }
+  if (page === "cards") showDeck();
   $("error").textContent = "";
   if (isMenu) opener.focus({ preventScroll: true });
   else if (!seated) $("back").focus({ preventScroll: true });
@@ -65,6 +67,7 @@ function render() {
   $("guest").href = "/?room=" + room.code;
   $("guest").hidden = testing || room.players.length === CAPACITY;
   $("preview").hidden = !testing;
+  setCard($("previewCard"), testing ? me.role : null);
   $("card").textContent = me.role ?? "";
   updateClock();
   $("count").textContent = `${room.players.length} / ${CAPACITY}`;
@@ -105,6 +108,7 @@ function reset(message = "") {
   socket = room = me = null;
   $("roster").replaceChildren();
   $("card").textContent = "";
+  setCard($("previewCard"), null);
   $("practiceRole").value = "";
   if (message) mode(joining);
   else show("menu");
@@ -140,7 +144,7 @@ function connect(token) {
 
 $("createMode").onclick = () => mode(false);
 $("joinMode").onclick = () => mode(true);
-for (const id of ["guide", "settings"]) {
+for (const id of ["guide", "cards", "settings"]) {
   $(id + "Mode").onclick = event => {
     opener = event.currentTarget;
     show(id);
@@ -152,7 +156,7 @@ $("back").onclick = () => {
   show("menu");
 };
 document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && !$("pages").hidden && !$("back").hidden) {
+  if (event.key === "Escape" && !$("cardViewer").open && !$("pages").hidden && !$("back").hidden) {
     $("back").click();
   }
 });

@@ -1,14 +1,9 @@
 // Julz can replace this temporary renderer with React using the same two views.
 import { EVENTS } from "/contracts/events.js";
+import { CARDS } from "/contracts/cards.js";
+import { setCard } from "./cards.js";
 
 const $ = id => document.getElementById(id);
-const tips = {
-  Werewolf: "Hunt at night. Win when you match the village in numbers.",
-  Seer: "Inspect one player's role each night for 1 gold. Only you see the result.",
-  Hunter: "When eliminated, spend 3 gold for one final shot or pass.",
-  "Body Guard": "Protect one player each night. You may protect yourself.",
-  Villager: "Compare stories and vote out the wolf. You have no night action.",
-};
 const actions = {
   attack: ["Choose your prey", "Attack", EVENTS.night],
   inspect: ["Whose card will you inspect?", "Inspect · 1 gold", EVENTS.night],
@@ -28,7 +23,8 @@ export function createMatchView(send) {
     hidden = false;
     $("messages").replaceChildren();
     $("seats").replaceChildren();
-    for (const id of ["roleName", "balance", "initial", "roleHint", "privateResult", "actionState"]) {
+    setCard($("handCard"), null);
+    for (const id of ["roleName", "balance", "roleHint", "privateResult", "actionState"]) {
       $(id).textContent = "";
     }
     $("chatText").value = "";
@@ -36,11 +32,10 @@ export function createMatchView(send) {
 
   function drawCard() {
     $("conceal").textContent = hidden ? "Show" : "Hide";
-    $("roleFace").classList.toggle("covered", hidden);
-    $("initial").textContent = hidden ? "?" : me.role.charAt(0);
+    setCard($("handCard"), me.role, hidden);
     $("roleName").textContent = hidden ? "Hidden" : me.role;
     $("balance").textContent = hidden ? "" : `${me.gold} gold`;
-    $("roleHint").textContent = hidden ? "Your private card is covered." : tips[me.role];
+    $("roleHint").textContent = hidden ? "Your private card is covered." : CARDS[me.role].hint;
     $("privateResult").hidden = hidden || !me.result;
     $("privateResult").textContent = !hidden && me.result
       ? `Private check · ${me.result.name} is the ${me.result.role}.` : "";

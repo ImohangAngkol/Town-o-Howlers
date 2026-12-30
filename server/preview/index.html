@@ -9,6 +9,7 @@
   <link rel="preload" as="image" href="/images/menu.png">
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/match.css">
+  <link rel="stylesheet" href="/cards.css">
   <script defer src="/socket.io/socket.io.js"></script>
   <script type="module" src="/scene.js"></script>
   <script type="module" src="/lobby.js"></script>
@@ -27,6 +28,7 @@
       <button class="plank" id="createMode">Create Room</button>
       <button class="plank" id="joinMode">Join Room</button>
       <button class="plank" id="guideMode">How to Play</button>
+      <button class="plank" id="cardsMode">Role Cards</button>
       <button class="plank" id="settingsMode">Settings</button>
     </nav>
 
@@ -54,6 +56,12 @@
         <p class="notice">Each player starts with 3 gold and earns 1 for each full round survived. A tied vote eliminates nobody. Roles stay hidden after elimination.</p>
       </section>
 
+      <section id="cards" aria-labelledby="cardsTitle" hidden>
+        <h2 id="cardsTitle">Role Cards</h2>
+        <p>Choose a card to see its artwork and ability.</p>
+        <div id="deck"></div>
+      </section>
+
       <section id="settings" hidden>
         <h2>Settings</h2>
         <label class="setting">Animated scenery <input id="motion" type="checkbox"></label>
@@ -76,6 +84,7 @@
           <a id="guest" rel="noopener noreferrer" target="_blank">Open guest tab ↗</a>
         </div>
         <div id="preview" hidden>
+          <button class="cardArt" id="previewCard" aria-haspopup="dialog"></button>
           <div><div class="kicker">Your private role</div><strong id="card"></strong></div>
           <span id="clock" role="timer"></span>
         </div>
@@ -107,11 +116,8 @@
               <span class="kicker">Private card</span>
               <button id="conceal">Hide</button>
             </div>
-            <div class="roleFace" id="roleFace">
-              <div class="artSlot" aria-hidden="true">
-                <span id="initial"></span>
-                <small>Art placeholder</small>
-              </div>
+            <div class="roleFace">
+              <button class="cardArt" id="handCard" aria-haspopup="dialog"></button>
               <div>
                 <h3 id="roleName"></h3>
                 <div id="balance"></div>
@@ -150,6 +156,12 @@
       <div id="status" role="status">Checking server</div>
     </div>
   </main>
-  <footer>Menu art by <b>Abby</b></footer>
+  <dialog id="cardViewer" aria-labelledby="cardTitle" aria-describedby="cardAbility">
+    <form method="dialog"><button aria-label="Close card" autofocus>×</button></form>
+    <div class="cardArt" id="largeCard"></div>
+    <h2 id="cardTitle"></h2>
+    <p id="cardAbility"></p>
+  </dialog>
+  <footer>Art by <b>Abby</b></footer>
 </body>
 </html>
