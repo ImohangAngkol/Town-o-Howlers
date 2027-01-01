@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { CARDS } from "../../../shared/contracts/cards.js";
+import BackArrow from "../ui/BackArrow.jsx";
 import CardArt from "../ui/CardArt.jsx";
 import CardViewer from "../ui/CardViewer.jsx";
 
@@ -11,10 +12,8 @@ export default function RoleCards({ onBack }) {
 
   return (
     <div className="deck-page">
-      <button type="button" className="deck-page__back" onClick={onBack}>
-        <svg width="18" height="18" viewBox="0 0 24 24" stroke="currentColor" fill="none" strokeWidth="2" aria-hidden="true">
-          <path d="M15 5l-7 7 7 7" />
-        </svg>
+      <button type="button" className="text-link deck-page__back" onClick={onBack}>
+        <BackArrow />
         Menu
       </button>
       <main className="deck-page__main">

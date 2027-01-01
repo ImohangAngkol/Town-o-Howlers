@@ -14,8 +14,8 @@ export default function Match({ room, player: me, online, error, onSend, onLeave
   const Table = over ? End : Turn;
 
   return (
-    <div className="page">
-      <main className="match">
+    <div className="page page--match">
+      <main className="match wood">
         <PhaseHeader room={room} />
         {room.notice && <p className="match__notice">{room.notice}</p>}
         <div className="match__body">

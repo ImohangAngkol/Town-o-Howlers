@@ -82,9 +82,15 @@ export default function App({ session }) {
     );
   }
 
+  // The same order as screen(): the match and the gallery are the only darkened pages.
+  function shade() {
+    if (room) return room.matchId ? "match" : undefined;
+    return status === "idle" && !seatLost && page === "Role Cards" ? "cards" : undefined;
+  }
+
   return (
     <>
-      <Scene dimmed={Boolean(room) || status !== "idle" || seatLost || page !== "Menu"} />
+      <Scene shade={shade()} />
       <ConnectionStatus status={status} serverOnline={serverOnline} />
       {screen()}
     </>

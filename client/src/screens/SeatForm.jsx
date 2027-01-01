@@ -47,7 +47,7 @@ export default function SeatForm({ joining, invite = "", busy, error, onEnter, o
 
   const title = joining ? "Join Room" : "Create Room";
   return (
-    <Panel title={title}>
+    <Panel title={title} onBack={onBack} backDisabled={busy}>
       <p className="panel__hint">
         {joining
           ? "Enter the six-character code from the host."
@@ -88,9 +88,6 @@ export default function SeatForm({ joining, invite = "", busy, error, onEnter, o
         <InlineError id="seat-error">{problem?.message ?? error}</InlineError>
         <Plank type="submit" disabled={busy}>
           {busy ? "Connecting" : title}
-        </Plank>
-        <Plank disabled={busy} onClick={onBack}>
-          Back to Menu
         </Plank>
       </form>
     </Panel>

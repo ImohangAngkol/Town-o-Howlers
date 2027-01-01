@@ -1,6 +1,10 @@
-/* Everything except the menu: a single column over the dimmed painting. */
-.scene--dimmed::after {
-  background: rgb(12 6 8 / 78%);
+/* The match and the card gallery darken the painting, as the old preview did. */
+.scene.scene--match::after {
+  background: rgb(12 6 7 / 56%);
+}
+
+.scene.scene--cards::after {
+  background: radial-gradient(ellipse at 50% 40%, #210d0994, #090407ef 91%);
 }
 
 .page {
@@ -10,20 +14,81 @@
   padding: 56px 16px 24px;
 }
 
+/* Forms and lobby stand left of centre, so the painting stays in view. */
+.page--side {
+  padding-inline: 0;
+}
+
+.column {
+  width: min(42vw, 485px);
+  margin: auto auto auto max(2vw, calc(22.5vw - 242px));
+}
+
+.column__logo {
+  display: block;
+  width: min(79%, 37svh);
+  height: auto;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 8px 10px #100606bb);
+}
+
+/* The framed wooden board behind forms, the lobby and the match. */
+.wood {
+  background: linear-gradient(155deg, #301a12ed, #180e0bfd 78%, #27120cf7);
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px 9px 5px 10px;
+  outline: 4px solid #180d09c4;
+  box-shadow:
+    inset 0 0 0 5px #160d09,
+    inset 0 0 0 6px #98563161,
+    0 14px 44px #0802048c;
+}
+
 .panel {
-  width: min(100%, 440px);
-  margin: auto;
   display: flex;
   flex-direction: column;
   gap: 16px;
+  padding: 20px clamp(18px, 2vw, 35px) 24px;
 }
 
-.panel__logo {
-  display: block;
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.text-link:enabled:hover {
+  color: #fff;
+}
+
+.text-link:enabled:active {
+  transform: translateY(2px);
+}
+
+.text-link:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.panel__back {
+  align-self: flex-start;
+  margin-bottom: -12px;
+}
+
+.confirm__open {
   align-self: center;
-  width: min(79%, 37svh);
-  height: auto;
-  filter: drop-shadow(0 8px 10px #100606bb);
+}
+
+.panel .confirm__question {
+  text-align: center;
 }
 
 .panel .plank {
@@ -33,26 +98,46 @@
   font-size: clamp(18px, 1.6vw, 24px);
 }
 
+/* Without min-width the board height forces each one too wide for a phone. */
+.confirm__choices .plank,
 .panel .confirm__choices .plank {
   width: 100%;
+  min-width: 0;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  .column {
+    width: clamp(360px, 46vw, 460px);
+    margin-left: 3vw;
+  }
 }
 
 @media (max-aspect-ratio: 7/10), (max-width: 660px) and (orientation: portrait) {
-  .panel__logo {
+  .column {
+    width: min(90vw, 440px);
+    margin: auto;
+  }
+
+  .column__logo {
     width: min(74%, 30svh);
   }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
-  .panel__logo {
+  .column {
+    width: max(325px, 48vw);
+    margin-left: 3vw;
+  }
+
+  .column__logo {
     display: none;
   }
 }
 
 .panel__title {
   margin: 0;
-  font: 700 clamp(28px, 5vw, 40px) / 1.15 var(--font-display);
-  color: var(--gold);
+  font: 700 clamp(24px, 2.2vw, 34px) / 1.22 var(--font-display);
+  color: var(--cream);
   text-wrap: balance;
 }
 
@@ -67,7 +152,7 @@
 }
 
 .connection {
-  position: fixed;
+  position: absolute;
   top: 12px;
   right: 16px;
   z-index: 1;
@@ -80,16 +165,21 @@
   text-shadow: 0 1px 4px var(--night);
 }
 
-.connection::before {
+/* Orange while waiting or away, green once connected. */
+.connection::before,
+.roster__seat::before {
   content: "";
-  width: 10px;
-  height: 10px;
-  border: 2px solid var(--gold);
+  flex: none;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
+  background: var(--away);
 }
 
-.connection--good::before {
-  background: var(--gold);
+.connection--good::before,
+.roster__seat:not(.roster__seat--away)::before {
+  background: var(--present);
+  box-shadow: 0 0 9px #d8e6815e;
 }
 
 .error {
@@ -161,9 +251,8 @@
 
 .roster__seat {
   display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 12px;
+  align-items: center;
+  gap: 11px;
   padding: 10px 0;
   border-bottom: 1px solid var(--stroke);
 }
@@ -173,6 +262,7 @@
 }
 
 .roster__name {
+  flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }

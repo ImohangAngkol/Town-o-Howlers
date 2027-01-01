@@ -1,10 +1,9 @@
 import Panel from "../ui/Panel.jsx";
-import Plank from "../ui/Plank.jsx";
 
 // Rules text as in the preview client, server/preview/index.html.
 export default function HowToPlay({ onBack }) {
   return (
-    <Panel title="How to Play">
+    <Panel title="How to Play" onBack={onBack}>
       <p className="rules">
         <strong>Gather the town.</strong> Start with six players or fill empty seats with practice bots. When playing
         alone you can choose a role and skip timers.
@@ -21,7 +20,6 @@ export default function HowToPlay({ onBack }) {
         Each player starts with 3 gold and earns 1 for each full round survived. A tied vote eliminates nobody. Roles
         stay hidden after elimination.
       </p>
-      <Plank onClick={onBack}>Back to Menu</Plank>
     </Panel>
   );
 }

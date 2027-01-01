@@ -1,7 +1,7 @@
-// Abby's village painting behind every page. Dimmed where text sits on top of it.
-export default function Scene({ dimmed = false }) {
+// Abby's village painting behind every page. `shade` darkens it for the match or the card gallery.
+export default function Scene({ shade }) {
   return (
-    <div className={dimmed ? "scene scene--dimmed" : "scene"} aria-hidden="true">
+    <div className={shade ? `scene scene--${shade}` : "scene"} aria-hidden="true">
       <img className="scene__painting" src="/images/menu.png" width="1900" height="1080" alt="" />
     </div>
   );

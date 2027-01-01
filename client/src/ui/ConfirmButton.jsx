@@ -22,9 +22,9 @@ export default function ConfirmButton({ label, question, confirmLabel, cancelLab
 
   if (step === "closed") {
     return (
-      <Plank ref={opener} onClick={() => setStep("asking")}>
+      <button type="button" className="text-link confirm__open" ref={opener} onClick={() => setStep("asking")}>
         {label}
-      </Plank>
+      </button>
     );
   }
   return (

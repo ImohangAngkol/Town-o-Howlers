@@ -8,6 +8,10 @@
   filter: drop-shadow(0 6px 7px rgb(8 2 4 / 55%));
 }
 
+.card-art[data-face="Werewolf"] {
+  filter: drop-shadow(0 0 14px #c2342448) drop-shadow(0 9px 8px rgb(8 2 4 / 60%));
+}
+
 .card-art[data-face="Seer"] {
   --tint: #422c46;
 }
@@ -44,6 +48,9 @@
   border: 1px solid var(--wood-edge);
   border-radius: 5cqi;
   background: radial-gradient(ellipse at 50% 33%, var(--tint, #623822), #180e0d 92%);
+  box-shadow:
+    inset 0 0 0 3cqi #150c0a,
+    inset 0 0 0 calc(3cqi + 1px) #ab764e;
 }
 
 .card-art__initial {
@@ -53,7 +60,12 @@
   aspect-ratio: 1;
   border: 1px solid var(--wood-edge);
   border-radius: 50%;
+  background: #120b0a63;
   font: 700 30cqi var(--font-display);
+  text-shadow: 0 3px 2px #120707;
+  box-shadow:
+    0 0 0 2cqi #180d0b,
+    0 0 0 calc(2cqi + 1px) #a06b45;
 }
 
 .card-art__placeholder small {
@@ -71,16 +83,6 @@
   background: none;
   color: inherit;
   cursor: zoom-in;
-  transition: transform 0.18s;
-}
-
-.card-button:hover,
-.card-button:focus-visible {
-  transform: translateY(-3px);
-}
-
-.card-button:active {
-  transform: scale(0.98);
 }
 
 .deck-page {
@@ -91,7 +93,6 @@
   padding: 12px max(16px, 4vw) 16px;
 }
 
-.deck-page__back,
 .private-card__toggle {
   display: flex;
   align-items: center;
@@ -105,7 +106,7 @@
 
 .deck-page__back {
   align-self: flex-start;
-  padding: 0 14px;
+  text-shadow: 0 2px 4px #000;
 }
 
 .deck-page__main {
@@ -117,8 +118,24 @@
 
 .deck-page__title {
   margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
   font: 700 clamp(32px, 4vw, 56px) / 1.15 var(--font-display);
-  color: var(--gold);
+  color: var(--cream);
+}
+
+.deck-page__title::before,
+.deck-page__title::after {
+  content: "";
+  width: 11%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #dc9257);
+}
+
+.deck-page__title::after {
+  transform: scaleX(-1);
 }
 
 .deck-page__title:focus {
@@ -147,6 +164,10 @@
 
 .deck__card--wolf {
   width: min(21%, 38svh);
+}
+
+.deck .card-button:is(:hover, :focus-visible) .card-art {
+  filter: drop-shadow(0 0 13px #ff983f88);
 }
 
 .deck__name {
@@ -287,6 +308,18 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .card-button {
+    transition: transform 0.18s;
+  }
+
+  .card-button:is(:hover, :focus-visible) {
+    transform: translateY(-3%) scale(1.035);
+  }
+
+  .card-button:active {
+    transform: scale(0.98);
+  }
+
   .card-viewer[open] {
     animation: card-reveal 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
   }
@@ -296,11 +329,5 @@
       opacity: 0;
       transform: translateY(12px) scale(0.96);
     }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .card-button {
-    transition: none;
   }
 }
