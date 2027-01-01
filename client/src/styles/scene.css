@@ -1,0 +1,99 @@
+/* The painting and its effects share one 1900 by 1080 frame, as in the old preview. */
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene__village {
+  position: absolute;
+  width: max(100vw, 175.926dvh);
+  aspect-ratio: 1900 / 1080;
+  left: 46%;
+  top: 50%;
+  transform: translate(-46%, -50%);
+}
+
+.scene__village > * {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* Vignette, darker on the menu side so the text stays readable. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 60% 51%, transparent 30%, #0d030642 73%, #070408ba 106%),
+    linear-gradient(90deg, #0c06089e, #18060659 27%, transparent 49%);
+}
+
+/* The match and the card gallery darken the painting. */
+.scene.scene--match::after {
+  background: rgb(12 6 7 / 56%);
+}
+
+.scene.scene--cards::after {
+  background: radial-gradient(ellipse at 50% 40%, #210d0994, #090407ef 91%);
+}
+
+.scene__mist {
+  position: absolute;
+  bottom: -6%;
+  left: -25%;
+  width: 150%;
+  height: 37%;
+  background:
+    radial-gradient(ellipse at 20% 55%, #ada4b321, transparent 44%),
+    radial-gradient(ellipse at 68% 52%, #ad98b020, transparent 34%),
+    radial-gradient(ellipse at 82% 42%, #d8bec518, transparent 21%);
+  animation: mist 27s ease-in-out infinite alternate;
+}
+
+html.still .scene__mist {
+  animation: none;
+}
+
+@keyframes mist {
+  from {
+    transform: translateX(-12%) skewY(2deg);
+    opacity: 0.62;
+  }
+
+  to {
+    transform: translateX(13%) skewY(-3deg);
+    opacity: 1;
+  }
+}
+
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10) {
+  .scene__village {
+    width: min(165vw, 145dvh);
+    left: 35%;
+    transform: translate(-35%, -50%);
+    mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  }
+}
+
+@media (max-aspect-ratio: 7/10), (max-width: 660px) and (orientation: portrait) {
+  .scene__village {
+    width: max(100vw, 113dvh);
+    top: 0;
+    left: 55%;
+    transform: translateX(-55%);
+    mask-image: linear-gradient(#000 74%, transparent);
+  }
+
+  .scene::after {
+    background: linear-gradient(180deg, #0a040535, transparent 18%, transparent 35%, #0a0607a6 68%, #120b09cf);
+  }
+
+  .scene__mist {
+    bottom: 14%;
+  }
+}

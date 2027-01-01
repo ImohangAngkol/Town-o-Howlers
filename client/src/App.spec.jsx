@@ -10,6 +10,7 @@ let socket, openSocket, request;
 
 beforeEach(() => {
   sessionStorage.clear();
+  localStorage.clear();
   window.history.replaceState(null, "", "/");
   socket = createFakeSocket();
   openSocket = vi.fn(() => socket);
@@ -62,10 +63,39 @@ test("shows the title and the five menu buttons over the painting", async () => 
   expect(screen.getByText("Server online")).toBeTruthy();
 });
 
-test("says so when a screen is not built yet", async () => {
+test("keeps the scenery switches and stills the page", async () => {
   await open();
   await press("Settings");
-  expect(screen.getByText("Settings is not built yet.")).toBeTruthy();
+  const motion = screen.getByLabelText("Animated scenery");
+  const eyes = screen.getByLabelText("Eyes in the dark");
+  expect(motion.checked).toBe(true);
+  expect(screen.queryByLabelText("Full screen")).toBeNull();
+
+  fireEvent.click(eyes);
+  expect(localStorage.getItem("howlers-watcher")).toBe("false");
+  fireEvent.click(motion);
+  expect(localStorage.getItem("howlers-motion")).toBe("false");
+  expect(document.documentElement.classList.contains("still")).toBe(true);
+  expect(eyes.disabled).toBe(true);
+
+  await press("Back to Menu");
+  await press("Settings");
+  expect(screen.getByLabelText("Animated scenery").checked).toBe(false);
+});
+
+test("shows an inline error when full screen is refused", async () => {
+  Object.defineProperty(document, "fullscreenEnabled", { value: true, configurable: true });
+  document.documentElement.requestFullscreen = vi.fn(() => Promise.reject(new Error("blocked")));
+  try {
+    await open();
+    await press("Settings");
+    await act(async () => fireEvent.click(screen.getByLabelText("Full screen")));
+    expect(screen.getByRole("alert").textContent).toBe("Full screen is unavailable in this browser.");
+    expect(screen.getByLabelText("Full screen").checked).toBe(false);
+  } finally {
+    delete document.fullscreenEnabled;
+    delete document.documentElement.requestFullscreen;
+  }
 });
 
 test("creating a room leads to the lobby on one connection", async () => {

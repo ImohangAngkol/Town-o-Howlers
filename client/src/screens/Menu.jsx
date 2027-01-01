@@ -3,7 +3,7 @@ import Plank from "../ui/Plank.jsx";
 const ITEMS = ["Create Room", "Join Room", "How to Play", "Role Cards", "Settings"];
 
 // `opener` is the button that led to the page just closed. It gets the focus back.
-export default function Menu({ notice, opener, onSelect }) {
+export default function Menu({ opener, onSelect }) {
   return (
     <div className="menu">
       <main className="menu__column">
@@ -17,9 +17,6 @@ export default function Menu({ notice, opener, onSelect }) {
             </Plank>
           ))}
         </nav>
-        <p className="menu__notice" role="status">
-          {notice}
-        </p>
       </main>
       <footer className="menu__credit">
         Art by <b>Abby</b>

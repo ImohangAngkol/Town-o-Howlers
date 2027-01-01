@@ -18,5 +18,5 @@ export default defineConfig({
     // The client imports the shared contracts, which live outside client/.
     fs: { allow: [".", "../shared/contracts"] },
   },
-  test: { environment: "jsdom" },
+  test: { environment: "jsdom", setupFiles: "./src/testing/setup.js" },
 });

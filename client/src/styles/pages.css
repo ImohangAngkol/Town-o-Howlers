@@ -1,12 +1,3 @@
-/* The match and the card gallery darken the painting, as the old preview did. */
-.scene.scene--match::after {
-  background: rgb(12 6 7 / 56%);
-}
-
-.scene.scene--cards::after {
-  background: radial-gradient(ellipse at 50% 40%, #210d0994, #090407ef 91%);
-}
-
 .page {
   min-height: 100svh;
   min-height: 100dvh;
@@ -409,8 +400,25 @@
   color: var(--faded);
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .switch input::before {
-    transition: none;
-  }
+html.still .switch input::before {
+  transition: none;
+}
+
+.settings {
+  display: grid;
+}
+
+.settings .switch {
+  padding: 6px 0;
+  border-top: 1px solid var(--stroke);
+  font-weight: 600;
+}
+
+.settings .switch:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.settings .switch input:disabled {
+  opacity: 1;
 }

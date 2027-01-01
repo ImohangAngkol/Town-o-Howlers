@@ -6,11 +6,10 @@ import Match from "./screens/Match.jsx";
 import Menu from "./screens/Menu.jsx";
 import RoleCards from "./screens/RoleCards.jsx";
 import SeatForm from "./screens/SeatForm.jsx";
+import Settings from "./screens/Settings.jsx";
 import { useSession } from "./session/useSession.js";
 import ConnectionStatus from "./ui/ConnectionStatus.jsx";
 import Scene from "./ui/Scene.jsx";
-
-const PAGES = ["Create Room", "Join Room", "How to Play", "Role Cards"];
 
 function inviteCode() {
   return (new URLSearchParams(window.location.search).get("room") ?? "").toUpperCase().slice(0, 6);
@@ -21,20 +20,17 @@ export default function App({ session }) {
   const [invite, setInvite] = useState(inviteCode);
   const [page, setPage] = useState(invite ? "Join Room" : "Menu");
   const [opener, setOpener] = useState(null);
-  const [notice, setNotice] = useState("");
 
   function toMenu() {
     if (invite) {
       window.history.replaceState(null, "", window.location.pathname);
       setInvite("");
     }
-    setNotice("");
     setPage("Menu");
   }
 
   function select(label) {
     setOpener(label);
-    if (!PAGES.includes(label)) return setNotice(`${label} is not built yet.`);
     session.dismiss();
     session.checkServer();
     setPage(label);
@@ -63,9 +59,10 @@ export default function App({ session }) {
     if (status !== "idle" && status !== "entering") {
       return <Connecting retrying={status === "reconnecting"} onLeave={leave} />;
     }
-    if (page === "Menu" && !seatLost) return <Menu notice={notice} opener={opener} onSelect={select} />;
+    if (page === "Menu" && !seatLost) return <Menu opener={opener} onSelect={select} />;
     if (page === "How to Play" && !seatLost) return <HowToPlay onBack={toMenu} />;
     if (page === "Role Cards" && !seatLost) return <RoleCards onBack={toMenu} />;
+    if (page === "Settings" && !seatLost) return <Settings onBack={toMenu} />;
     const joining = seatLost || page === "Join Room";
     return (
       <SeatForm
