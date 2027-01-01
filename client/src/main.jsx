@@ -1,12 +1,17 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import App from "./App.jsx";
+import { createSessionStore } from "./session/sessionStore.js";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/menu.css";
+import "./styles/pages.css";
+
+const session = createSessionStore();
+session.start();
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <App />
+    <App session={session} />
   </StrictMode>,
 );

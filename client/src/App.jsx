@@ -1,13 +1,75 @@
 import { useState } from "react";
+import Connecting from "./screens/Connecting.jsx";
+import Lobby from "./screens/Lobby.jsx";
 import Menu from "./screens/Menu.jsx";
+import SeatForm from "./screens/SeatForm.jsx";
+import { useSession } from "./session/useSession.js";
+import ConnectionStatus from "./ui/ConnectionStatus.jsx";
 import Scene from "./ui/Scene.jsx";
 
-export default function App() {
+const FORMS = ["Create Room", "Join Room"];
+
+function inviteCode() {
+  return (new URLSearchParams(window.location.search).get("room") ?? "").toUpperCase().slice(0, 6);
+}
+
+export default function App({ session }) {
+  const { status, serverOnline, room, player, error, seatLost } = useSession(session);
+  const [invite, setInvite] = useState(inviteCode);
+  const [page, setPage] = useState(invite ? "Join Room" : "Menu");
+  const [opener, setOpener] = useState(null);
   const [notice, setNotice] = useState("");
+
+  function toMenu() {
+    if (invite) {
+      window.history.replaceState(null, "", window.location.pathname);
+      setInvite("");
+    }
+    setNotice("");
+    setPage("Menu");
+  }
+
+  function select(label) {
+    setOpener(label);
+    if (!FORMS.includes(label)) return setNotice(`${label} is not built yet.`);
+    session.dismiss();
+    session.checkServer();
+    setPage(label);
+  }
+
+  // The menu is set first so it is what appears once the seat is gone.
+  function leave() {
+    toMenu();
+    return session.leave();
+  }
+
+  function screen() {
+    if (room) return <Lobby room={room} playerId={player.id} error={error} onLeave={leave} />;
+    if (status !== "idle" && status !== "entering") {
+      return <Connecting retrying={status === "reconnecting"} onLeave={leave} />;
+    }
+    if (page === "Menu" && !seatLost) return <Menu notice={notice} opener={opener} onSelect={select} />;
+    const joining = seatLost || page === "Join Room";
+    return (
+      <SeatForm
+        joining={joining}
+        invite={invite}
+        busy={status === "entering"}
+        error={error}
+        onEnter={session.enter}
+        onBack={() => {
+          session.dismiss();
+          toMenu();
+        }}
+      />
+    );
+  }
+
   return (
     <>
-      <Scene />
-      <Menu notice={notice} onSelect={(label) => setNotice(`${label} is not built yet.`)} />
+      <Scene dimmed={Boolean(room) || status !== "idle" || seatLost || page !== "Menu"} />
+      <ConnectionStatus status={status} serverOnline={serverOnline} />
+      {screen()}
     </>
   );
 }
