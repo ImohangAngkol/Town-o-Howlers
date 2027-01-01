@@ -5,10 +5,13 @@ import PrivateCard from "../match/PrivateCard.jsx";
 import Turn from "../match/Turn.jsx";
 import ConfirmButton from "../ui/ConfirmButton.jsx";
 import InlineError from "../ui/InlineError.jsx";
+import End from "./End.jsx";
 
 // The Hide choice lasts for the whole match. Everything else is redone each turn.
 export default function Match({ room, player: me, online, error, onSend, onLeave }) {
   const [covered, setCovered] = useState(false);
+  const over = room.phase === "end";
+  const Table = over ? End : Turn;
 
   return (
     <div className="page">
@@ -25,12 +28,12 @@ export default function Match({ room, player: me, online, error, onSend, onLeave
               </p>
             )}
           </PrivateCard>
-          <Turn key={`turn-${room.turnId}`} room={room} player={me} covered={covered} online={online} onSend={onSend} />
+          <Table key={`turn-${room.turnId}`} room={room} player={me} covered={covered} online={online} onSend={onSend} />
         </div>
         <InlineError>{error}</InlineError>
         <ConfirmButton
-          label="Leave Match"
-          question="Leave this match? A bot takes your seat."
+          label={over ? "Leave Room" : "Leave Match"}
+          question={over ? "Leave this room?" : "Leave this match? A bot takes your seat."}
           confirmLabel="Leave"
           cancelLabel="Stay"
           onConfirm={onLeave}

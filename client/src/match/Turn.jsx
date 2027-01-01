@@ -21,7 +21,7 @@ export default function Turn({ room, player: me, covered, online, onSend }) {
   const mine = room.players.find((player) => player.id === me.id);
   const target = room.players.find((player) => player.id === selected);
   const talking = room.phase === "discussion";
-  const canSkip = room.solo && room.hostId === me.id && room.phase !== "end";
+  const canSkip = room.solo && room.hostId === me.id;
 
   async function act(targetId) {
     setSending(true);
@@ -37,7 +37,6 @@ export default function Turn({ room, player: me, covered, online, onSend }) {
 
   function hint() {
     if (!online) return "Reconnecting…";
-    if (room.phase === "end") return "The end screen is not built yet.";
     if (hidden) return "Show your card to see any private actions.";
     if (me.choice) {
       const chosen = room.players.find((player) => player.id === me.choice.targetId);

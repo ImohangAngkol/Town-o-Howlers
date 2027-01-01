@@ -163,6 +163,12 @@
   text-align: center;
 }
 
+.match__save {
+  margin: 0;
+  font-size: 14px;
+  color: var(--faded);
+}
+
 .action-bar__hint {
   margin: 0;
   color: var(--gold);

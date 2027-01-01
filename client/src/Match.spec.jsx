@@ -222,3 +222,62 @@ test("only a solo host can skip the timer", async () => {
   await receive(day("verdict", { solo: true, hostId: "p2" }), card("Villager"));
   expect(button("Skip timer")).toBeNull();
 });
+
+const over = (changes = {}) =>
+  day("end", { winner: "Village", endsAt: null, notice: "The village is safe.", saveStatus: "saved", ...changes });
+
+test.each([
+  ["Village", "Village wins"],
+  ["Werewolves", "Werewolves win"],
+])("the end screen names %s as the winner and keeps your own role", async (winner, title) => {
+  const { container } = await open(over({ winner }), card("Seer"));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe(title);
+  expect(screen.getByRole("button", { name: "Enlarge Seer card" })).toBeTruthy();
+  expect(screen.queryByRole("timer")).toBeNull();
+  expect(container.textContent).toContain("Result saved in temporary server memory.");
+  expect(button("Retry save")).toBeNull();
+  expect(button("Skip timer")).toBeNull();
+  expect(seat("Julz").disabled).toBe(true);
+});
+
+test("the host retries a failed save and can retry again if it fails again", async () => {
+  const { socket, receive, container } = await open(over({ saveStatus: "failed" }), card("Villager"));
+  expect(container.textContent).toContain("The result could not be saved.");
+  await click("Retry save");
+  await receive(over({ saveStatus: "saving" }), card("Villager"));
+  expect(container.textContent).toContain("Saving result…");
+  expect(button("Retry save")).toBeNull();
+  await receive(over({ saveStatus: "failed" }), card("Villager"));
+  await click("Retry save");
+  expect(socket.sent).toEqual([
+    { event: EVENTS.retry, payload: { turnId: "end" }, ms: 3500 },
+    { event: EVENTS.retry, payload: { turnId: "end" }, ms: 3500 },
+  ]);
+});
+
+test("the host returns everyone to the lobby", async () => {
+  const { socket, receive } = await open(over(), card("Villager"));
+  await click("Return to Lobby");
+  expect(socket.sent).toEqual([{ event: EVENTS.rematch, payload: { turnId: "end" }, ms: 3500 }]);
+  expect(button("Return to Lobby").disabled).toBe(true);
+  await receive(lobbyState(), playerState());
+  expect(button("Return to Lobby")).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Match over" })).toBeNull();
+  expect(screen.getByText("ABC234")).toBeTruthy();
+});
+
+test("a refused return shows why and can be tried again", async () => {
+  const { socket } = await open(over(), card("Villager"));
+  socket.reply = async () => ({ ok: false, error: "This turn is already over." });
+  await click("Return to Lobby");
+  expect(screen.getByRole("alert").textContent).toBe("This turn is already over.");
+  expect(button("Return to Lobby").disabled).toBe(false);
+});
+
+test("a guest waits for the host and can still leave the room", async () => {
+  await open(over({ hostId: "p2", saveStatus: "failed" }), card("Werewolf"));
+  expect(button("Return to Lobby")).toBeNull();
+  expect(button("Retry save")).toBeNull();
+  expect(hint()).toBe("Waiting for the host to reopen the lobby.");
+  expect(button("Leave Room")).toBeTruthy();
+});
