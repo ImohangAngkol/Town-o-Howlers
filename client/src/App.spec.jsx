@@ -156,3 +156,97 @@ test("the lobby never prints private cards or the token", async () => {
   seat(lobbyState({ phase: "preview", turnId: "t1" }), playerState({ role: "Werewolf", gold: 3 }));
   expect(container.innerHTML).not.toMatch(/Werewolf|secret/);
 });
+
+const solo = () => lobbyState({ players: [{ id: "p1", name: "Andrew", alive: true, connected: true }] });
+
+async function openLobby(room, player) {
+  sessionStorage.setItem(SEAT_KEY, "secret");
+  await open();
+  seat(room, player);
+}
+
+const button = (name) => screen.queryByRole("button", { name });
+const bodyGuard = () => screen.getByRole("switch", { name: "Include the Body Guard" });
+const commands = () => socket.sent.map(({ event, payload }) => [event, payload]);
+
+test("How to Play shows the rules and gives the focus back", async () => {
+  await open();
+  await press("How to Play");
+  expect(heading()).toBe("How to Play");
+  expect(screen.getByText("Find the wolf.")).toBeTruthy();
+  expect(screen.getByText(/A tied vote eliminates nobody/)).toBeTruthy();
+  await press("Back to Menu");
+  expect(document.activeElement.textContent).toBe("How to Play");
+});
+
+test("the invite link names the room and does not hand over the seat", async () => {
+  await openLobby();
+  const link = screen.getByRole("link");
+  expect(link.getAttribute("href")).toBe(`${window.location.origin}/?room=ABC234`);
+  expect(link.getAttribute("rel")).toContain("noopener");
+});
+
+test("copying the code says so, or shows it to copy by hand", async () => {
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  await openLobby();
+  await press("Copy room code");
+  expect(writeText).toHaveBeenCalledWith("ABC234");
+  expect(screen.getByText("Code copied.")).toBeTruthy();
+  writeText.mockRejectedValue(new Error("refused"));
+  await press("Copy room code");
+  expect(screen.getByText("Copy this room code by hand: ABC234")).toBeTruthy();
+});
+
+test("the host switches the Body Guard and starts with bots", async () => {
+  await openLobby();
+  await act(async () => fireEvent.click(bodyGuard()));
+  await press("Play with Bots");
+  expect(commands()).toEqual([
+    [EVENTS.settings, { bodyGuard: true }],
+    [EVENTS.start, { fillBots: true }],
+  ]);
+  expect(screen.queryByRole("radio")).toBeNull();
+});
+
+test("a guest sees the setting locked and no start button", async () => {
+  await openLobby(lobbyState({ bodyGuard: true }), playerState({ id: "p2" }));
+  expect(bodyGuard().disabled).toBe(true);
+  expect(bodyGuard().checked).toBe(true);
+  expect(button("Play with Bots")).toBeNull();
+  expect(button("Start Game")).toBeNull();
+  expect(screen.getByText("Waiting for the host to start.")).toBeTruthy();
+});
+
+test("a solo host picks a role, and Body Guard turns its card on", async () => {
+  await openLobby(solo());
+  expect(screen.getByRole("radio", { name: "Random" }).checked).toBe(true);
+  await act(async () => fireEvent.click(screen.getByRole("radio", { name: "Body Guard" })));
+  seat({ ...solo(), bodyGuard: true });
+  expect(screen.getByRole("radio", { name: "Body Guard" }).checked).toBe(true);
+  await press("Play with Bots");
+  expect(commands()).toEqual([
+    [EVENTS.settings, { bodyGuard: true }],
+    [EVENTS.start, { fillBots: true, role: "Body Guard" }],
+  ]);
+});
+
+test("six seats start a full game, and nobody starts while one is away", async () => {
+  const players = Array.from({ length: 6 }, (_, i) => ({ id: `p${i + 1}`, name: `P${i}`, alive: true, connected: true }));
+  await openLobby(lobbyState({ players }));
+  await press("Start Game");
+  expect(commands()).toEqual([[EVENTS.start, { fillBots: false }]]);
+  seat(lobbyState({ players: players.map((p, i) => (i === 5 ? { ...p, connected: false } : p)) }));
+  expect(button("Start Game").disabled).toBe(true);
+  expect(screen.getByText("Waiting for a player to reconnect.")).toBeTruthy();
+});
+
+test("a refused command shows the server's message, and controls lock when offline", async () => {
+  await openLobby();
+  socket.reply = async () => ({ ok: false, error: "Only the host can do that." });
+  await press("Play with Bots");
+  expect(screen.getByRole("alert").textContent).toBe("Only the host can do that.");
+  act(() => socket.drop());
+  expect(button("Play with Bots").disabled).toBe(true);
+  expect(bodyGuard().disabled).toBe(true);
+});

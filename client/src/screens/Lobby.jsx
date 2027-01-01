@@ -2,6 +2,8 @@ import { CAPACITY } from "../../../shared/contracts/events.js";
 import ConfirmButton from "../ui/ConfirmButton.jsx";
 import InlineError from "../ui/InlineError.jsx";
 import Panel from "../ui/Panel.jsx";
+import LobbyControls from "./LobbyControls.jsx";
+import RoomInvite from "./RoomInvite.jsx";
 
 function seatNote(player, hostId) {
   const notes = [];
@@ -10,12 +12,10 @@ function seatNote(player, hostId) {
   return notes.join(", ");
 }
 
-export default function Lobby({ room, playerId, error, onLeave }) {
+export default function Lobby({ room, playerId, online, error, onSend, onLeave }) {
   return (
     <Panel title="Lobby">
-      <p className="lobby__code">
-        Room code <strong>{room.code}</strong>
-      </p>
+      <RoomInvite code={room.code} />
       <h2 className="lobby__heading">
         Players {room.players.length} / {CAPACITY}
       </h2>
@@ -30,7 +30,11 @@ export default function Lobby({ room, playerId, error, onLeave }) {
           </li>
         ))}
       </ul>
-      {room.matchId && <p className="panel__hint">A match is running. The match screen is not built yet.</p>}
+      {room.matchId ? (
+        <p className="panel__hint">A match is running. The match screen is not built yet.</p>
+      ) : (
+        <LobbyControls room={room} isHost={playerId === room.hostId} online={online} onSend={onSend} />
+      )}
       <InlineError>{error}</InlineError>
       <ConfirmButton
         label="Leave Room"

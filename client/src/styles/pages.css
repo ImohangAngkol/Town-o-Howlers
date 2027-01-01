@@ -161,3 +161,135 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--gap);
 }
+
+.invite {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 4px 12px;
+}
+
+.invite__copy {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px;
+  background: var(--shade);
+  color: var(--cream);
+}
+
+.invite__copy:hover {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.invite__copy:active {
+  transform: translateY(2px);
+}
+
+.invite__status,
+.invite__link {
+  grid-column: 1 / -1;
+}
+
+.invite__status {
+  margin: 0;
+  color: var(--faded);
+}
+
+.invite__status:empty {
+  display: none;
+}
+
+.invite__link {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  overflow-wrap: anywhere;
+  color: var(--cream);
+}
+
+.switch,
+.roles__choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.switch {
+  justify-content: space-between;
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  padding: 2px;
+  border: 2px solid var(--wood-edge);
+  border-radius: 15px;
+  background: var(--shade);
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--faded);
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  border-color: var(--gold);
+}
+
+.switch input:checked::before {
+  background: var(--gold);
+  transform: translateX(22px);
+}
+
+.switch input:disabled,
+.roles:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.roles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  column-gap: var(--gap);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.roles input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--gold);
+}
+
+.rules {
+  margin: 0;
+}
+
+.rules--note {
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke);
+  color: var(--faded);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch input::before {
+    transition: none;
+  }
+}

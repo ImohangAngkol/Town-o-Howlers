@@ -1,5 +1,6 @@
 import { useState } from "react";
 import Connecting from "./screens/Connecting.jsx";
+import HowToPlay from "./screens/HowToPlay.jsx";
 import Lobby from "./screens/Lobby.jsx";
 import Menu from "./screens/Menu.jsx";
 import SeatForm from "./screens/SeatForm.jsx";
@@ -7,7 +8,7 @@ import { useSession } from "./session/useSession.js";
 import ConnectionStatus from "./ui/ConnectionStatus.jsx";
 import Scene from "./ui/Scene.jsx";
 
-const FORMS = ["Create Room", "Join Room"];
+const PAGES = ["Create Room", "Join Room", "How to Play"];
 
 function inviteCode() {
   return (new URLSearchParams(window.location.search).get("room") ?? "").toUpperCase().slice(0, 6);
@@ -31,7 +32,7 @@ export default function App({ session }) {
 
   function select(label) {
     setOpener(label);
-    if (!FORMS.includes(label)) return setNotice(`${label} is not built yet.`);
+    if (!PAGES.includes(label)) return setNotice(`${label} is not built yet.`);
     session.dismiss();
     session.checkServer();
     setPage(label);
@@ -44,11 +45,23 @@ export default function App({ session }) {
   }
 
   function screen() {
-    if (room) return <Lobby room={room} playerId={player.id} error={error} onLeave={leave} />;
+    if (room) {
+      return (
+        <Lobby
+          room={room}
+          playerId={player.id}
+          online={status === "online"}
+          error={error}
+          onSend={session.send}
+          onLeave={leave}
+        />
+      );
+    }
     if (status !== "idle" && status !== "entering") {
       return <Connecting retrying={status === "reconnecting"} onLeave={leave} />;
     }
     if (page === "Menu" && !seatLost) return <Menu notice={notice} opener={opener} onSelect={select} />;
+    if (page === "How to Play" && !seatLost) return <HowToPlay onBack={toMenu} />;
     const joining = seatLost || page === "Join Room";
     return (
       <SeatForm
