@@ -23,58 +23,207 @@
 }
 
 .menu {
+  --title: min(39vw, 68svh, 820px);
+  --axis: 22.5vw;
   min-height: 100svh;
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: 16px max(16px, 5vw);
+  padding-bottom: 16px;
 }
 
 .menu__column {
-  width: min(100%, 360px);
-  margin-block: auto;
+  width: var(--title);
+  margin: auto 0 auto calc(var(--axis) - var(--title) / 2);
   display: flex;
   flex-direction: column;
-  gap: var(--gap);
+  align-items: center;
+  padding: 22px 0;
 }
 
 .menu__title {
-  margin: 0 0 8px;
-  font: 700 clamp(32px, 5vw, 56px) / 1.1 var(--font-display);
-  color: var(--gold);
-  text-align: center;
-  text-shadow: 0 3px 8px var(--night);
+  width: 100%;
+  margin: 0;
+  filter: drop-shadow(0 8px 10px #100606bb);
+}
+
+.menu__title img {
+  display: block;
+  width: 100%;
+  height: auto;
 }
 
 .menu__list {
+  width: 77%;
+  margin-top: 5%;
   display: grid;
-  gap: var(--gap);
+  gap: clamp(3px, 0.85svh, 12px);
 }
 
+/* The wooden boards, ported from the old preview. */
 .plank {
-  min-height: 56px;
-  padding: 8px 16px;
-  border: 2px solid var(--wood-edge);
-  border-radius: 6px 9px 5px 10px;
-  background: linear-gradient(160deg, var(--wood-light), var(--wood-dark));
-  color: var(--cream);
-  font: 700 22px / 1.2 var(--font-display);
-  box-shadow: 0 5px 10px rgb(8 2 4 / 55%);
+  --slant: -0.7deg;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 460 / 88;
+  min-height: 49px;
+  position: relative;
+  isolation: isolate;
+  padding: 0 13% 1.85%;
+  border: 0;
+  background: none;
+  color: #ffe1aa;
+  font: 700 max(16px, min(2.08vw, 3.6svh, 42px)) / 1.1 var(--font-display);
+  letter-spacing: 0.02em;
+  text-shadow:
+    0 2px 1px #391507,
+    1px 3px 4px #250c07;
+  filter: drop-shadow(0 5px 3px #11050299);
+  transform: rotate(var(--slant));
 }
 
-.plank:hover,
-.plank:focus-visible {
-  border-color: var(--gold);
-  color: var(--gold);
+.plank::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/plank.svg") center / 100% 100% no-repeat;
 }
 
-.plank:active {
-  transform: translateY(2px);
+.plank:nth-child(even) {
+  --slant: 0.65deg;
+}
+
+.plank:nth-child(even)::before {
+  transform: scaleX(-1);
+}
+
+.menu__list .plank:nth-child(3) {
+  --slant: -0.35deg;
+}
+
+.menu__list .plank:nth-child(4) {
+  --slant: -0.85deg;
+}
+
+.menu__list .plank:nth-child(5) {
+  --slant: 0.4deg;
+}
+
+.plank:is(:enabled:hover, :focus-visible) {
+  color: #fff5cf;
+  transform: scale(1.045) rotate(0deg);
+}
+
+/* The first board stays lit until another one is pointed at or focused. */
+.plank:is(:enabled:hover, :focus-visible)::before,
+.menu__list:not(:has(:hover, :focus-visible)) .plank:first-child::before {
+  filter: saturate(1.23) brightness(1.42) drop-shadow(0 0 10px #fc811948);
+}
+
+.plank:active:enabled {
+  transform: translateY(3px) scale(0.985);
+}
+
+/* Boards settle one at a time, then kick up cinders on selection. */
+@media (prefers-reduced-motion: no-preference) {
+  .plank {
+    transition:
+      transform 0.18s,
+      color 0.18s;
+  }
+
+  .plank::before {
+    transition: filter 0.2s;
+  }
+
+  .menu__list .plank {
+    animation: settle 0.44s ease-out var(--delay, 0s) backwards;
+  }
+
+  .menu__list .plank:nth-child(2) {
+    --delay: 0.06s;
+  }
+
+  .menu__list .plank:nth-child(3) {
+    --delay: 0.12s;
+  }
+
+  .menu__list .plank:nth-child(4) {
+    --delay: 0.18s;
+  }
+
+  .menu__list .plank:nth-child(5) {
+    --delay: 0.24s;
+  }
+
+  .plank:is(:enabled:hover, :focus-visible)::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    width: 115%;
+    height: 100%;
+    left: -7%;
+    top: 5%;
+    background:
+      radial-gradient(ellipse 2px 3px at 6% 45%, #ffed89, transparent),
+      radial-gradient(ellipse 2px 4px at 9% 68%, #ff9031, transparent),
+      radial-gradient(ellipse 2px 2px at 4% 64%, #ffc035, transparent),
+      radial-gradient(ellipse 2px 3px at 92% 68%, #ffaf41, transparent),
+      radial-gradient(ellipse 2px 4px at 96% 40%, #ffed99, transparent),
+      radial-gradient(ellipse 2px 2px at 95% 77%, #ff8030, transparent);
+    filter: drop-shadow(0 0 4px #fb6d24);
+    animation: cinders 0.85s ease-out both;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .plank:is(:enabled:hover, :focus-visible) {
+    transform: rotate(var(--slant));
+  }
+}
+
+@keyframes settle {
+  from {
+    translate: -8% 4%;
+    rotate: -2deg;
+    opacity: 0;
+  }
+
+  70% {
+    translate: 0.8% 0;
+    rotate: 0.4deg;
+    opacity: 1;
+  }
+
+  to {
+    translate: 0;
+    rotate: 0deg;
+  }
+}
+
+@keyframes cinders {
+  from {
+    transform: translateY(10%) scaleX(0.87);
+    opacity: 0;
+  }
+
+  22% {
+    opacity: 1;
+  }
+
+  to {
+    transform: translateY(-100%) scaleX(1.08);
+    opacity: 0;
+  }
 }
 
 .menu__notice {
+  width: 100%;
   min-height: 24px;
-  margin: 0;
+  /* Takes no height, so the title and boards stay centred like the preview. */
+  margin: var(--gap) 0 calc(-24px - var(--gap));
   text-align: center;
   color: var(--faded);
   text-shadow: 0 1px 4px var(--night);
@@ -82,12 +231,38 @@
 
 .menu__credit {
   align-self: flex-end;
+  margin-right: max(16px, 3.3vw);
   font: italic 15px var(--font-display);
   color: var(--faded);
   text-shadow: 0 1px 4px var(--night);
 }
 
-@media (max-width: 768px) and (orientation: portrait) {
+@media (max-aspect-ratio: 4/3) {
+  .menu {
+    --title: min(44vw, 65svh);
+    --axis: 25vw;
+  }
+
+  .plank {
+    font-size: max(16px, 2.45vw);
+  }
+}
+
+@media (min-aspect-ratio: 7/10) and (max-aspect-ratio: 11/10) {
+  .menu {
+    --title: 46vw;
+  }
+
+  .menu__list {
+    width: 86%;
+  }
+
+  .plank {
+    font-size: max(16px, 2.9vw);
+  }
+}
+
+@media (max-aspect-ratio: 7/10), (max-width: 660px) and (orientation: portrait) {
   .scene__painting {
     object-position: 55% 0;
   }
@@ -96,44 +271,73 @@
     background: linear-gradient(180deg, rgb(12 6 8 / 35%), transparent 30%, rgb(12 6 8 / 80%) 75%);
   }
 
+  .menu {
+    --title: min(80vw, 41svh);
+  }
+
   .menu__column {
-    margin: auto auto 16px;
+    margin: 0 0 auto 5vw;
+    padding: 5svh 0 32px;
+  }
+
+  .menu__title {
+    width: 87%;
+    align-self: flex-start;
+  }
+
+  .menu__list {
+    width: 94%;
+    align-self: flex-start;
+    margin-top: max(8svh, calc(43svh - var(--title) * 0.45));
+  }
+
+  .plank {
+    font-size: clamp(19px, 2.55svh, 30px);
+  }
+}
+
+@media (orientation: portrait) and (max-height: 610px) {
+  .menu__list {
+    margin-top: calc(37svh - var(--title) * 0.45);
+  }
+
+  .plank {
+    min-height: var(--touch);
+    font-size: 17px;
   }
 }
 
 @media (orientation: landscape) and (max-height: 540px) {
   .menu {
-    padding-block: 8px;
+    --title: min(45vw, 62svh);
+    --axis: 24vw;
+    padding-bottom: 8px;
   }
 
   .menu__column {
-    gap: 6px;
-  }
-
-  .menu__title {
-    margin: 0;
-    font-size: 28px;
+    padding: 8px 0;
   }
 
   .menu__list {
-    gap: 6px;
+    gap: 4px;
   }
 
   .plank {
     min-height: var(--touch);
-    padding-block: 4px;
-    font-size: 18px;
+    font-size: max(16px, 3.9svh);
   }
 
   /* The status line only takes room once there is something to say. */
   .menu__notice {
     min-height: 0;
+    margin: 0;
   }
 
   .menu__credit {
     position: fixed;
     right: 12px;
     bottom: 8px;
+    margin: 0;
     font-size: 13px;
   }
 }

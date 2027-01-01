@@ -18,6 +18,37 @@
   gap: 16px;
 }
 
+.panel__logo {
+  display: block;
+  align-self: center;
+  width: min(79%, 37svh);
+  height: auto;
+  filter: drop-shadow(0 8px 10px #100606bb);
+}
+
+.panel .plank {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 340px);
+  font-size: clamp(18px, 1.6vw, 24px);
+}
+
+.panel .confirm__choices .plank {
+  width: 100%;
+}
+
+@media (max-aspect-ratio: 7/10), (max-width: 660px) and (orientation: portrait) {
+  .panel__logo {
+    width: min(74%, 30svh);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .panel__logo {
+    display: none;
+  }
+}
+
 .panel__title {
   margin: 0;
   font: 700 clamp(28px, 5vw, 40px) / 1.15 var(--font-display);

@@ -47,7 +47,11 @@ function seat(room = lobbyState(), player = playerState()) {
   });
 }
 
-const heading = () => screen.getByRole("heading", { level: 1 }).textContent;
+// The menu's heading is the title art, so its name is the image's alt text.
+const heading = () => {
+  const element = screen.getByRole("heading", { level: 1 });
+  return element.textContent || element.querySelector("img")?.alt;
+};
 
 test("shows the title and the five menu buttons over the painting", async () => {
   const { container } = await open();

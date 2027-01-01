@@ -7,7 +7,9 @@ export default function Menu({ notice, opener, onSelect }) {
   return (
     <div className="menu">
       <main className="menu__column">
-        <h1 className="menu__title">Town o Howlers</h1>
+        <h1 className="menu__title">
+          <img src="/title.svg" width="620" height="320" alt="Town o Howlers" />
+        </h1>
         <nav className="menu__list" aria-label="Main menu">
           {ITEMS.map((label) => (
             <Plank key={label} autoFocus={label === opener} onClick={() => onSelect(label)}>

@@ -8,6 +8,7 @@ export default function Panel({ title, children }) {
   return (
     <div className="page">
       <main className="panel">
+        <img className="panel__logo" src="/title.svg" width="620" height="320" alt="" />
         <h1 className="panel__title" ref={heading} tabIndex={-1}>
           {title}
         </h1>
