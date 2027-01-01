@@ -1,0 +1,147 @@
+import { StrictMode } from "react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, beforeAll, expect, test } from "vitest";
+import { EVENTS } from "../../shared/contracts/events.js";
+import App from "./App.jsx";
+import { createSessionStore, SEAT_KEY } from "./session/sessionStore.js";
+import { createFakeSocket, jsonResponse, lobbyState, playerState } from "./testing/fakeSocket.js";
+
+// jsdom has no modal dialogs.
+beforeAll(() => {
+  HTMLDialogElement.prototype.showModal = function () {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+  };
+});
+afterEach(() => {
+  cleanup();
+  sessionStorage.clear();
+});
+
+const click = (name) => act(async () => fireEvent.click(screen.getByRole("button", { name })));
+const button = (name) => screen.queryByRole("button", { name });
+const seat = (name) => screen.getByRole("button", { name: new RegExp(`^${name}`) });
+const hint = () => document.querySelector(".action-bar__hint").textContent;
+
+const night = (changes = {}) =>
+  lobbyState({
+    matchId: "m1",
+    phase: "night",
+    round: 1,
+    turnId: "t1",
+    endsAt: Date.now() + 30_000,
+    notice: "Night falls over the village.",
+    ...changes,
+  });
+
+const card = (role, allowed = [], changes = {}) => playerState({ role, gold: 3, allowed, choice: null, ...changes });
+
+async function open(room, player) {
+  sessionStorage.setItem(SEAT_KEY, "secret");
+  const socket = createFakeSocket();
+  const session = createSessionStore({
+    request: async () => jsonResponse(200, { ok: true }),
+    openSocket: () => socket,
+  });
+  session.start();
+  const view = render(
+    <StrictMode>
+      <App session={session} />
+    </StrictMode>,
+  );
+  const receive = (nextRoom, nextPlayer) =>
+    act(async () => {
+      socket.open();
+      socket.receive(EVENTS.room, nextRoom);
+      socket.receive(EVENTS.player, nextPlayer);
+    });
+  await receive(room, player);
+  return { ...view, socket, receive };
+}
+
+test("a match shows the phase, round, countdown and notice", async () => {
+  await open(night(), card("Villager"));
+  expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Night · Round 1");
+  expect(screen.getByRole("timer").textContent).toMatch(/^0:(30|29)$/);
+  expect(screen.getByText("Night falls over the village.")).toBeTruthy();
+});
+
+test.each([
+  ["Werewolf", "attack", "Attack", false],
+  ["Seer", "inspect", "Inspect · 1 gold", false],
+  ["Body Guard", "protect", "Protect", true],
+])("%s picks a seat and sends %s with the turn ID", async (role, action, label, self) => {
+  const { socket } = await open(night(), card(role, [action]));
+  expect(button(label).disabled).toBe(true);
+  expect(seat("Andrew").disabled).toBe(!self);
+  await click(/^Julz/);
+  expect(seat("Julz").getAttribute("aria-pressed")).toBe("true");
+  await click(label);
+  expect(socket.sent).toEqual([{ event: EVENTS.night, payload: { action, targetId: "p2", turnId: "t1" }, ms: 3500 }]);
+});
+
+test.each(["Villager", "Hunter"])("%s has no night action", async (role) => {
+  await open(night(), card(role));
+  expect(hint()).toBe("Rest until morning. No night action is available.");
+  expect(seat("Julz").disabled).toBe(true);
+});
+
+test("a locked choice and an eliminated player are shown", async () => {
+  const { receive } = await open(night(), card("Werewolf", [], { choice: { action: "attack", targetId: "p2" } }));
+  expect(hint()).toBe("Choice locked · Julz");
+  const players = [
+    { id: "p1", name: "Andrew", alive: false },
+    { id: "p2", name: "Julz", alive: true, bot: true },
+  ];
+  await receive(night({ turnId: "t2", players }), card("Werewolf"));
+  expect(hint()).toBe("You are out. You can still watch the match.");
+  expect(seat("Andrew").textContent).toContain("You · Out");
+});
+
+test("hiding the card hides the role, gold, private result and night action", async () => {
+  const result = { name: "Julz", role: "Werewolf" };
+  const { container, receive } = await open(night(), card("Seer", ["inspect"], { result }));
+  expect(container.textContent).toContain("Private check · Julz is the Werewolf.");
+  await click(/^Julz/);
+  await click("Hide card");
+  expect(container.innerHTML).not.toMatch(/Seer|Werewolf|inspect|gold|Private check|Selected/i);
+  expect(button(/^Inspect/)).toBeNull();
+  expect(seat("Julz").disabled).toBe(true);
+  expect(hint()).toBe("Show your card to see any private actions.");
+  // The next turn keeps the card covered.
+  await receive(night({ turnId: "t2" }), card("Seer", ["inspect"], { result }));
+  expect(container.innerHTML).not.toMatch(/Seer|Werewolf|inspect/i);
+  await click("Show card");
+  expect(button(/^Inspect/)).toBeTruthy();
+});
+
+test("a new turn clears the selection, the error and the open card", async () => {
+  const { socket, receive } = await open(night(), card("Werewolf", ["attack"]));
+  socket.reply = async () => ({ ok: false, error: "Choose a valid living target." });
+  await click(/^Julz/);
+  await click("Attack");
+  expect(screen.getByRole("alert").textContent).toBe("Choose a valid living target.");
+  await click("Enlarge Werewolf card");
+  expect(screen.getByRole("dialog")).toBeTruthy();
+
+  await receive(night({ turnId: "t2", round: 2 }), card("Werewolf", ["attack"]));
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toBe("");
+  expect(seat("Julz").getAttribute("aria-pressed")).toBe("false");
+  expect(button("Attack").disabled).toBe(true);
+});
+
+test("a late refusal from a stale turn is not shown on the new one", async () => {
+  const { socket, receive } = await open(night(), card("Werewolf", ["attack"]));
+  let answer;
+  socket.reply = () => new Promise((resolve) => (answer = resolve));
+  await click(/^Julz/);
+  await click("Attack");
+  expect(seat("Julz").disabled).toBe(true);
+  await receive(night({ turnId: "t2", round: 2 }), card("Werewolf", ["attack"]));
+  await act(async () => answer({ ok: false, error: "That turn has ended." }));
+  expect(screen.getByRole("alert").textContent).toBe("");
+  expect(seat("Julz").disabled).toBe(false);
+});

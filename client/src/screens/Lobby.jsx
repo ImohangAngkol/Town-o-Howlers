@@ -32,11 +32,7 @@ export default function Lobby({ room, player: me, online, error, onSend, onLeave
           </li>
         ))}
       </ul>
-      {room.matchId ? (
-        <p className="panel__hint">A match is running. The match screen is not built yet.</p>
-      ) : (
-        <LobbyControls room={room} isHost={me.id === room.hostId} online={online} onSend={onSend} />
-      )}
+      <LobbyControls room={room} isHost={me.id === room.hostId} online={online} onSend={onSend} />
       <InlineError>{error}</InlineError>
       <ConfirmButton
         label="Leave Room"

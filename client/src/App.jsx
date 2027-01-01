@@ -2,6 +2,7 @@ import { useState } from "react";
 import Connecting from "./screens/Connecting.jsx";
 import HowToPlay from "./screens/HowToPlay.jsx";
 import Lobby from "./screens/Lobby.jsx";
+import Match from "./screens/Match.jsx";
 import Menu from "./screens/Menu.jsx";
 import RoleCards from "./screens/RoleCards.jsx";
 import SeatForm from "./screens/SeatForm.jsx";
@@ -47,8 +48,9 @@ export default function App({ session }) {
 
   function screen() {
     if (room) {
+      const Seated = room.matchId ? Match : Lobby;
       return (
-        <Lobby
+        <Seated
           room={room}
           player={player}
           online={status === "online"}

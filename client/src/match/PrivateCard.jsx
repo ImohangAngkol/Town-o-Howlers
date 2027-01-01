@@ -2,9 +2,13 @@ import { useState } from "react";
 import CardArt from "../ui/CardArt.jsx";
 import CardViewer from "../ui/CardViewer.jsx";
 
-// This seat's own card. While covered it renders nothing that names the role.
-export default function PrivateCard({ role }) {
-  const [covered, setCovered] = useState(false);
+// This seat's own card. While covered it renders nothing that names the role,
+// and drops its children, which hold the other private details. Pass `covered`
+// and `onCoveredChange` to keep the choice outside the card.
+export default function PrivateCard({ role, covered: held, onCoveredChange, children }) {
+  const [own, setOwn] = useState(false);
+  const covered = held ?? own;
+  const setCovered = onCoveredChange ?? setOwn;
   const [enlarged, setEnlarged] = useState(false);
 
   return (
@@ -38,6 +42,7 @@ export default function PrivateCard({ role }) {
           {covered ? "Show card" : "Hide card"}
         </button>
       </div>
+      {!covered && children && <div className="private-card__details">{children}</div>}
       {enlarged && !covered && <CardViewer role={role} onClose={() => setEnlarged(false)} />}
     </div>
   );
