@@ -145,3 +145,80 @@ test("a late refusal from a stale turn is not shown on the new one", async () =>
   expect(screen.getByRole("alert").textContent).toBe("");
   expect(seat("Julz").disabled).toBe(false);
 });
+
+const day = (phase, changes = {}) => night({ phase, turnId: phase, chat: [], ...changes });
+
+test("living players chat, the log comes from the room and a new turn clears the box", async () => {
+  const players = [
+    { id: "p1", name: "Andrew", alive: true },
+    { id: "p2", name: "Julz", alive: true, bot: true },
+  ];
+  const chat = [{ id: "c1", playerId: "p2", name: "Julz", text: "It was not me." }];
+  const { socket, receive, container } = await open(day("discussion", { players, chat }), card("Seer", ["chat"]));
+  expect(screen.getByRole("log").textContent).toContain("Julz (bot) It was not me.");
+  await click("Hide card");
+  const box = () => screen.getByRole("textbox", { name: "Message" });
+  await act(async () => fireEvent.change(box(), { target: { value: "  hello  " } }));
+  await click("Send");
+  expect(socket.sent).toEqual([{ event: EVENTS.chat, payload: { text: "hello", turnId: "discussion" }, ms: 3500 }]);
+  expect(box().value).toBe("");
+  expect(container.innerHTML).not.toMatch(/Seer/);
+
+  await act(async () => fireEvent.change(box(), { target: { value: "unsent" } }));
+  await receive(day("discussion", { turnId: "t9" }), card("Seer", ["chat"]));
+  expect(box().value).toBe("");
+});
+
+test("a refused message stays in the box, and a player who is out cannot write", async () => {
+  const { socket, receive } = await open(day("discussion"), card("Villager", ["chat"]));
+  socket.reply = async () => ({ ok: false, error: "Slow down." });
+  await act(async () => fireEvent.change(screen.getByRole("textbox"), { target: { value: "hi" } }));
+  await click("Send");
+  expect(screen.getByRole("textbox").value).toBe("hi");
+  expect(screen.getByRole("alert").textContent).toBe("Slow down.");
+  await receive(day("discussion", { turnId: "t9" }), card("Villager"));
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+test("a covered card does not block voting, and the vote locks", async () => {
+  const { socket, receive } = await open(day("voting"), card("Werewolf", ["vote"]));
+  await click("Hide card");
+  expect(seat("Andrew").disabled).toBe(true);
+  await click(/^Julz/);
+  await click("Cast vote");
+  expect(socket.sent).toEqual([{ event: EVENTS.vote, payload: { targetId: "p2", turnId: "voting" }, ms: 3500 }]);
+  await receive(day("voting"), card("Werewolf", [], { choice: { action: "vote", targetId: "p2" } }));
+  expect(hint()).toBe("Choice locked · Julz");
+});
+
+test.each(["morning", "verdict"])("a Hunter shoots or passes in the %s", async (phase) => {
+  const players = [
+    { id: "p1", name: "Andrew", alive: false },
+    { id: "p2", name: "Julz", alive: true },
+  ];
+  const { socket, receive, container } = await open(day(phase, { players }), card("Hunter", ["shoot"]));
+  await click(/^Julz/);
+  await click("Shoot · 3 gold");
+  await receive(day(phase, { players, turnId: "t9" }), card("Hunter", ["shoot"]));
+  await click("Pass");
+  expect(socket.sent).toEqual([
+    { event: EVENTS.hunter, payload: { targetId: "p2", turnId: phase }, ms: 3500 },
+    { event: EVENTS.hunter, payload: { targetId: null, turnId: "t9" }, ms: 3500 },
+  ]);
+  await click("Hide card");
+  expect(button("Pass")).toBeNull();
+  expect(container.innerHTML).not.toMatch(/Hunter|Shoot/);
+});
+
+test("only a solo host can skip the timer", async () => {
+  const { socket, receive } = await open(day("morning", { solo: true }), card("Villager"));
+  await click("Skip timer");
+  expect(socket.sent).toEqual([{ event: EVENTS.advance, payload: { turnId: "morning" }, ms: 3500 }]);
+  expect(button("Skip timer").disabled).toBe(true);
+  await receive(day("discussion", { solo: true }), card("Villager", ["chat"]));
+  expect(button("Skip timer").disabled).toBe(false);
+  await receive(day("voting", { solo: false }), card("Villager", ["vote"]));
+  expect(button("Skip timer")).toBeNull();
+  await receive(day("verdict", { solo: true, hostId: "p2" }), card("Villager"));
+  expect(button("Skip timer")).toBeNull();
+});
