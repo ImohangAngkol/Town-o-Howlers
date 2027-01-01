@@ -1,0 +1,306 @@
+/* Card art keeps the full 1200 x 1867 frame of Abby's cards. */
+.card-art {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1200 / 1867;
+  container-type: inline-size;
+  filter: drop-shadow(0 6px 7px rgb(8 2 4 / 55%));
+}
+
+.card-art[data-face="Seer"] {
+  --tint: #422c46;
+}
+
+.card-art[data-face="Hunter"] {
+  --tint: #334134;
+}
+
+.card-art[data-face="Body Guard"] {
+  --tint: #2a3545;
+}
+
+.card-art[data-face="back"] {
+  --tint: #281c19;
+}
+
+.card-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.card-art__placeholder {
+  position: absolute;
+  inset: 2%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12cqi;
+  text-align: center;
+  color: var(--gold);
+  border: 1px solid var(--wood-edge);
+  border-radius: 5cqi;
+  background: radial-gradient(ellipse at 50% 33%, var(--tint, #623822), #180e0d 92%);
+}
+
+.card-art__initial {
+  display: grid;
+  place-items: center;
+  width: 52%;
+  aspect-ratio: 1;
+  border: 1px solid var(--wood-edge);
+  border-radius: 50%;
+  font: 700 30cqi var(--font-display);
+}
+
+.card-art__placeholder small {
+  max-width: 86%;
+  font-size: clamp(12px, 8cqi, 17px);
+  line-height: 1.2;
+}
+
+.card-button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  cursor: zoom-in;
+  transition: transform 0.18s;
+}
+
+.card-button:hover,
+.card-button:focus-visible {
+  transform: translateY(-3px);
+}
+
+.card-button:active {
+  transform: scale(0.98);
+}
+
+.deck-page {
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 12px max(16px, 4vw) 16px;
+}
+
+.deck-page__back,
+.private-card__toggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--touch);
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px;
+  background: var(--shade);
+  color: var(--cream);
+}
+
+.deck-page__back {
+  align-self: flex-start;
+  padding: 0 14px;
+}
+
+.deck-page__main {
+  width: min(100%, 1120px);
+  margin: auto;
+  padding: 16px 0;
+  text-align: center;
+}
+
+.deck-page__title {
+  margin: 0;
+  font: 700 clamp(32px, 4vw, 56px) / 1.15 var(--font-display);
+  color: var(--gold);
+}
+
+.deck-page__title:focus {
+  outline: none;
+}
+
+.deck-page__hint {
+  margin: 8px 0 0;
+  color: var(--faded);
+}
+
+.deck {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px 2%;
+  margin: clamp(28px, 7svh, 80px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.deck__card {
+  width: min(17.5%, 32svh);
+}
+
+.deck__card--wolf {
+  width: min(21%, 38svh);
+}
+
+.deck__name {
+  display: block;
+  margin-top: 12px;
+  font: 700 clamp(16px, 1.8vw, 24px) var(--font-display);
+}
+
+@media (max-width: 768px) {
+  .deck__card,
+  .deck__card--wolf {
+    width: 30%;
+    max-width: 170px;
+  }
+}
+
+.card-viewer {
+  width: min(92vw, 440px);
+  max-height: 96dvh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--wood-edge);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at top, #442017, #150d0c 86%);
+  color: var(--cream);
+  text-align: center;
+}
+
+.card-viewer::backdrop {
+  background: rgb(8 3 5 / 85%);
+  backdrop-filter: blur(5px);
+}
+
+.card-viewer__body {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 56px 24px 20px;
+}
+
+.card-viewer__body h2,
+.card-viewer__body p {
+  margin: 0;
+}
+
+.card-viewer__card {
+  width: min(100%, 38dvh);
+}
+
+.card-viewer__close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px;
+  background: var(--shade);
+  color: var(--cream);
+}
+
+.role-test {
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border: 2px solid var(--wood-edge);
+  border-radius: 8px;
+  background: var(--shade);
+}
+
+.role-test__top,
+.private-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.private-card {
+  justify-content: flex-start;
+}
+
+.private-card__face {
+  flex: none;
+  width: 110px;
+}
+
+.private-card__text {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+}
+
+.private-card__text strong {
+  font: 700 24px var(--font-display);
+  color: var(--gold);
+}
+
+.private-card__label {
+  color: var(--faded);
+}
+
+.private-card__toggle {
+  padding: 0 14px;
+}
+
+.countdown {
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+  .card-viewer {
+    width: min(92vw, 600px);
+  }
+
+  .card-viewer__body {
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    padding: 16px 56px 16px 16px;
+  }
+
+  .card-viewer__card {
+    grid-row: span 2;
+    width: 44dvh;
+  }
+
+  .card-viewer__body h2 {
+    align-self: end;
+  }
+
+  .card-viewer__body p {
+    align-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card-viewer[open] {
+    animation: card-reveal 0.25s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  @keyframes card-reveal {
+    from {
+      opacity: 0;
+      transform: translateY(12px) scale(0.96);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card-button {
+    transition: none;
+  }
+}

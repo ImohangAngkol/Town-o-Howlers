@@ -60,8 +60,8 @@ test("shows the title and the five menu buttons over the painting", async () => 
 
 test("says so when a screen is not built yet", async () => {
   await open();
-  await press("Role Cards");
-  expect(screen.getByText("Role Cards is not built yet.")).toBeTruthy();
+  await press("Settings");
+  expect(screen.getByText("Settings is not built yet.")).toBeTruthy();
 });
 
 test("creating a room leads to the lobby on one connection", async () => {
@@ -150,10 +150,10 @@ test("a lost seat opens Join with the reason", async () => {
   expect(screen.getByRole("alert").textContent).toMatch(/no longer active/);
 });
 
-test("the lobby never prints private cards or the token", async () => {
+test("the lobby never prints the token, or a role outside a test", async () => {
   sessionStorage.setItem(SEAT_KEY, "secret");
   const { container } = await open();
-  seat(lobbyState({ phase: "preview", turnId: "t1" }), playerState({ role: "Werewolf", gold: 3 }));
+  seat(lobbyState(), playerState({ role: "Werewolf", gold: 3 }));
   expect(container.innerHTML).not.toMatch(/Werewolf|secret/);
 });
 

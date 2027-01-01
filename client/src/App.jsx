@@ -3,12 +3,13 @@ import Connecting from "./screens/Connecting.jsx";
 import HowToPlay from "./screens/HowToPlay.jsx";
 import Lobby from "./screens/Lobby.jsx";
 import Menu from "./screens/Menu.jsx";
+import RoleCards from "./screens/RoleCards.jsx";
 import SeatForm from "./screens/SeatForm.jsx";
 import { useSession } from "./session/useSession.js";
 import ConnectionStatus from "./ui/ConnectionStatus.jsx";
 import Scene from "./ui/Scene.jsx";
 
-const PAGES = ["Create Room", "Join Room", "How to Play"];
+const PAGES = ["Create Room", "Join Room", "How to Play", "Role Cards"];
 
 function inviteCode() {
   return (new URLSearchParams(window.location.search).get("room") ?? "").toUpperCase().slice(0, 6);
@@ -49,7 +50,7 @@ export default function App({ session }) {
       return (
         <Lobby
           room={room}
-          playerId={player.id}
+          player={player}
           online={status === "online"}
           error={error}
           onSend={session.send}
@@ -62,6 +63,7 @@ export default function App({ session }) {
     }
     if (page === "Menu" && !seatLost) return <Menu notice={notice} opener={opener} onSelect={select} />;
     if (page === "How to Play" && !seatLost) return <HowToPlay onBack={toMenu} />;
+    if (page === "Role Cards" && !seatLost) return <RoleCards onBack={toMenu} />;
     const joining = seatLost || page === "Join Room";
     return (
       <SeatForm

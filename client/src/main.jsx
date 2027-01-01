@@ -6,6 +6,7 @@ import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/menu.css";
 import "./styles/pages.css";
+import "./styles/cards.css";
 
 const session = createSessionStore();
 session.start();

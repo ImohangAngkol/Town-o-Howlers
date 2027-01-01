@@ -7,7 +7,7 @@ const ROLES = ["", ...Object.keys(CARDS)];
 
 function helpText(room, isHost) {
   if (room.players.some((player) => !player.connected)) return "Waiting for a player to reconnect.";
-  if (room.phase === "preview") return "A role test is running.";
+  if (room.phase === "preview") return "Role test only. Cards clear when the timer ends.";
   if (!isHost) return "Waiting for the host to start.";
   const empty = CAPACITY - room.players.length;
   if (!empty) return "All six players are ready.";
@@ -20,7 +20,8 @@ export default function LobbyControls({ room, isHost, online, onSend }) {
   const [starting, setStarting] = useState(false);
   const solo = room.players.length === 1;
   const full = room.players.length === CAPACITY;
-  const locked = !online || room.phase === "preview";
+  const testing = room.phase === "preview";
+  const locked = !online || testing;
   const everyoneHere = room.players.every((player) => player.connected);
   // The Body Guard can only be picked while the card is in the deck.
   const chosen = role === "Body Guard" && !room.bodyGuard ? "" : role;
@@ -64,9 +65,17 @@ export default function LobbyControls({ room, isHost, online, onSend }) {
           ))}
         </fieldset>
       )}
-      {isHost && (
+      {isHost && !testing && (
         <Plank disabled={locked || !everyoneHere || starting} onClick={start}>
           {full ? "Start Game" : "Play with Bots"}
+        </Plank>
+      )}
+      {isHost && (testing || room.players.length > 1) && (
+        <Plank
+          disabled={!online || (!testing && !everyoneHere)}
+          onClick={() => onSend(testing ? EVENTS.stopPreview : EVENTS.preview)}
+        >
+          {testing ? "End test" : "Test private roles"}
         </Plank>
       )}
       <p className="panel__hint">{helpText(room, isHost)}</p>
