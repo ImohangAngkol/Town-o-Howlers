@@ -1,0 +1,139 @@
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scene__painting {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 46% 50%;
+}
+
+/* A dark layer on the menu side keeps the text readable over the painting. */
+.scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(12 6 8 / 75%), rgb(12 6 8 / 35%) 35%, transparent 55%);
+}
+
+.menu {
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: 16px max(16px, 5vw);
+}
+
+.menu__column {
+  width: min(100%, 360px);
+  margin-block: auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+
+.menu__title {
+  margin: 0 0 8px;
+  font: 700 clamp(32px, 5vw, 56px) / 1.1 var(--font-display);
+  color: var(--gold);
+  text-align: center;
+  text-shadow: 0 3px 8px var(--night);
+}
+
+.menu__list {
+  display: grid;
+  gap: var(--gap);
+}
+
+.plank {
+  min-height: 56px;
+  padding: 8px 16px;
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px 9px 5px 10px;
+  background: linear-gradient(160deg, var(--wood-light), var(--wood-dark));
+  color: var(--cream);
+  font: 700 22px / 1.2 var(--font-display);
+  box-shadow: 0 5px 10px rgb(8 2 4 / 55%);
+}
+
+.plank:hover,
+.plank:focus-visible {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+.plank:active {
+  transform: translateY(2px);
+}
+
+.menu__notice {
+  min-height: 24px;
+  margin: 0;
+  text-align: center;
+  color: var(--faded);
+  text-shadow: 0 1px 4px var(--night);
+}
+
+.menu__credit {
+  align-self: flex-end;
+  font: italic 15px var(--font-display);
+  color: var(--faded);
+  text-shadow: 0 1px 4px var(--night);
+}
+
+@media (max-width: 768px) and (orientation: portrait) {
+  .scene__painting {
+    object-position: 55% 0;
+  }
+
+  .scene::after {
+    background: linear-gradient(180deg, rgb(12 6 8 / 35%), transparent 30%, rgb(12 6 8 / 80%) 75%);
+  }
+
+  .menu__column {
+    margin: auto auto 16px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .menu {
+    padding-block: 8px;
+  }
+
+  .menu__column {
+    gap: 6px;
+  }
+
+  .menu__title {
+    margin: 0;
+    font-size: 28px;
+  }
+
+  .menu__list {
+    gap: 6px;
+  }
+
+  .plank {
+    min-height: var(--touch);
+    padding-block: 4px;
+    font-size: 18px;
+  }
+
+  /* The status line only takes room once there is something to say. */
+  .menu__notice {
+    min-height: 0;
+  }
+
+  .menu__credit {
+    position: fixed;
+    right: 12px;
+    bottom: 8px;
+    font-size: 13px;
+  }
+}

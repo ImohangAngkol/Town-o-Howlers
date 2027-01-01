@@ -1,0 +1,16 @@
+:root {
+  color-scheme: dark;
+  --night: #0a0707;
+  --gold: #ffd184;
+  --cream: #ffedc6;
+  --faded: #d9b991;
+  --stroke: #cc834c66;
+  --wood-light: #4a2718;
+  --wood-dark: #24120c;
+  --wood-edge: #955231;
+  --shade: #0c0608;
+  --font-body: "Segoe UI", system-ui, sans-serif;
+  --font-display: Georgia, "Times New Roman", serif;
+  --touch: 44px;
+  --gap: 12px;
+}
