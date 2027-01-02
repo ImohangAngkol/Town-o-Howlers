@@ -309,6 +309,16 @@
     text-wrap: balance;
   }
 
+  /* The preview's sizes: Hide card stays beside the longest role, the prompt on one line. */
+  .match__body .private-card__text strong,
+  .match__prompt {
+    font-size: 19px;
+  }
+
+  .match__body .private-card__toggle {
+    padding-inline: 8px;
+  }
+
   .seats {
     gap: 6px;
   }
