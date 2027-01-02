@@ -76,8 +76,10 @@ export function createSessionStore({
       else endSeat("Your seat is no longer active in this tab.");
     });
     current.on("connect_error", (error) => {
-      if (current.active) update({ status: "reconnecting" });
-      else endSeat(error.message);
+      if (current.active) return update({ status: "reconnecting" });
+      // Refused by the server itself, so it is running.
+      update({ serverOnline: true });
+      endSeat(error.message);
     });
     current.connect();
   }

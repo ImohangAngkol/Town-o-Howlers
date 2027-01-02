@@ -132,6 +132,7 @@ test("a rejected token is cleared and the server's message is kept", () => {
   expect(now()).toMatchObject({
     status: "idle",
     seatLost: true,
+    serverOnline: true,
     error: "Session expired. Join the room again.",
   });
 });
