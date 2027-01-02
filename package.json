@@ -7,8 +7,13 @@
     "node": ">=22"
   },
   "scripts": {
+    "setup": "npm ci && npm ci --prefix client",
+    "build": "npm run build --prefix client",
+    "prestart": "npm run build",
     "start": "node server/index.js",
     "dev": "node --watch server/index.js",
+    "dev:client": "npm run dev --prefix client",
+    "pretest": "npm run build",
     "test": "node --test"
   },
   "dependencies": {

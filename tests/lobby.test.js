@@ -62,16 +62,15 @@ async function setup(t, options) {
 test("the menu serves Abby's original painting and its animation assets", async t => {
   const { url } = await setup(t);
   const html = await (await fetch(url)).text();
-  for (const path of ["/images/menu.png", "/title.svg", "/scene.js"]) {
-    assert.ok(html.includes(path));
-    const response = await fetch(url + path);
-    assert.equal(response.status, 200);
-    if (path === "/images/menu.png") {
-      assert.equal(response.headers.get("content-type"), "image/png");
-      const painting = await readFile(new URL("../images/menu.png", import.meta.url));
-      assert.deepEqual(Buffer.from(await response.arrayBuffer()), painting);
-    }
-  }
+  const script = html.match(/src="(\/assets\/[^"]+\.js)"/)?.[1];
+  assert.ok(script, "the page is the built Vite client");
+  assert.equal((await fetch(url + script)).status, 200);
+  assert.ok(html.includes("/images/menu.png"));
+  const response = await fetch(url + "/images/menu.png");
+  assert.equal(response.headers.get("content-type"), "image/png");
+  const painting = await readFile(new URL("../images/menu.png", import.meta.url));
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), painting);
+  assert.equal((await fetch(url + "/title.svg")).status, 200);
   assert.equal((await fetch(url + "/plank.svg")).status, 200);
 });
 

@@ -40,7 +40,7 @@ export function createApp(options = {}) {
     app.get(`/images/${filename}`, (req, res) => res.sendFile(path));
   }
   app.use("/contracts", express.static(fileURLToPath(new URL("../shared/contracts/", import.meta.url))));
-  app.use(express.static(fileURLToPath(new URL("./preview/", import.meta.url))));
+  app.use(express.static(fileURLToPath(new URL("../client/dist/", import.meta.url))));
   app.use((err, req, res, next) => {
     if (err instanceof LobbyError) return res.status(err.status).json({ error: err.message });
     if (err.status >= 400 && err.status < 500) {

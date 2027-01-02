@@ -4,13 +4,13 @@
 
 ## Run it on Windows
 
-Open a terminal in the folder containing `package.json`. Use Node.js 22 or newer. On a fresh copy install the dependencies once with `npm.cmd ci`. Then run the server.
+Open a terminal in the folder containing `package.json`. Use Node.js 22 or newer. On a fresh copy install the server and client dependencies once with `npm.cmd run setup`. Then run the server. This builds the React client in `client/` first and serves it.
 
 ```powershell
 npm.cmd start
 ```
 
-Open [the local lobby](http://127.0.0.1:3000). If you already have it running, go straight to the link. Press Ctrl+C in the server terminal to stop it. For automatic restarts while editing, use `npm.cmd run dev` in place of the start command. Restarts clear the rooms.
+Open [the local lobby](http://127.0.0.1:3000). If you already have it running, go straight to the link. Press Ctrl+C in the server terminal to stop it. For live reload while editing, run `npm.cmd run dev` in one terminal and `npm.cmd run dev:client` in another, then open [the Vite client](http://localhost:5173). Restarting the server clears the rooms. Restart `npm.cmd start` to rebuild after client changes.
 
 ## Play your first round
 
