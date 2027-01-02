@@ -1,0 +1,102 @@
+/* Temporary game table. Shared role artwork lives in cards.css. */
+#soloOptions { margin: 12px 0 18px; color: var(--faded); font-size: 14px; }
+#practiceRole {
+  padding: 7px 9px; border: 1px solid var(--stroke); border-radius: 4px;
+  background: #1c0e0a; color: var(--cream); cursor: pointer;
+}
+#test { font-size: 17px; width: min(100%, 255px); min-height: 42px; }
+#lobby .hint { margin: 10px auto; }
+body:has(#match:not([hidden])) .scene::after { background: #0c060790; }
+main:has(#match:not([hidden])) {
+  margin: auto; width: min(94vw, 920px); padding: 30px 0 56px;
+}
+main:has(#match:not([hidden])) h1 { display: none; }
+#pages:has(#match:not([hidden])) {
+  padding: clamp(18px, 3vw, 36px);
+  background: linear-gradient(145deg, #341d15f7, #190f0ef7 70%);
+}
+#pages:has(#match:not([hidden])) #status {
+  position: static; padding: 7px 0; justify-content: flex-end; margin-top: 15px;
+}
+#pages:has(#match:not([hidden])) #leave { float: left; margin: 15px 0 0; }
+.matchHead { gap: 10px; border-bottom: 1px solid var(--stroke); padding-bottom: 16px; }
+#phase { margin: 5px 0 0; font-size: clamp(24px, 3vw, 36px); }
+#countdown {
+  font: bold clamp(23px, 3vw, 32px)/1.2 Georgia, serif; font-variant-numeric: tabular-nums;
+  padding: 8px 15px; background: #100805aa; color: var(--gold);
+  border: 1px solid var(--stroke); border-radius: 7px; flex-shrink: 0;
+}
+.table {
+  display: grid; grid-template-columns: minmax(190px, .86fr) minmax(0, 2fr);
+  gap: clamp(18px, 3vw, 34px); padding: 20px 0; border-bottom: 1px solid var(--stroke);
+}
+#match h3 { font: bold 23px/1.2 Georgia, serif; margin: 0 0 15px; color: var(--cream); }
+.roleHand { min-width: 0; text-align: center; }
+#conceal { font-size: 14px; padding: 4px; }
+.roleFace { margin-top: 4px; }
+#handCard { width: min(100%, clamp(150px, 23svh, 215px)); margin: 0 auto 9px; }
+#match #roleName { display: inline; margin: 0; }
+#balance { display: inline; margin-left: 6px; font-size: 14px; font-weight: 700; color: var(--gold); }
+#roleHint, #privateResult, #actionState, #notice { margin: 10px 0 0; font-size: 14px; color: #edd7bb; }
+#privateResult, #notice {
+  padding: 10px 14px; border-left: 3px solid #dfa461;
+  background: #d7863b17; text-align: left; overflow-wrap: anywhere;
+}
+#privateResult { color: var(--gold); }
+#notice { margin: 0 0 16px; }
+#seats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.seat {
+  display: flex; flex-direction: column; align-items: flex-start; justify-content: center;
+  text-align: left; border: 1px solid #955f37; border-radius: 6px;
+  background: #482615ad; color: var(--cream); padding: 10px 14px; overflow-wrap: anywhere;
+}
+.seat strong { font-size: 16px; }
+.seat small { color: var(--faded); font-size: 12px; }
+.seat:disabled { opacity: 1; background: #180c08a6; border-color: #75402573; }
+.seat.lost { opacity: .62; }
+.seat.lost strong { text-decoration: line-through; }
+.seat:enabled:hover, .seat[aria-pressed="true"] { background: #6a3c1b; border-color: var(--gold); }
+.seat[aria-pressed="true"] { box-shadow: inset 0 0 0 2px #dfaa69; }
+.seat[aria-pressed="true"] small::after { content: " · Selected"; color: var(--cream); }
+#decision, #finished { text-align: center; margin-top: 15px; }
+#actionState { text-align: center; color: var(--gold); overflow-wrap: anywhere; }
+#actionState:empty { display: none; }
+#next, #retrySave, #pass { padding: 9px 12px; font-weight: 600; }
+#next { margin: 14px auto 0; display: block; border: 1px solid var(--stroke); border-radius: 5px; }
+#next:hover, #pass:hover, #conceal:hover { color: white; }
+#messages {
+  height: 105px; margin-top: 14px; padding: 10px 13px; overflow: auto;
+  background: #100807a3; font-size: 14px; color: var(--faded); overflow-wrap: anywhere;
+}
+#messages p { margin: 0 0 6px; white-space: pre-wrap; }
+#messages strong { color: var(--gold); }
+#compose { display: flex; gap: 8px; margin-top: 8px; }
+#compose #chatText { flex: 1; min-width: 0; margin: 0; padding: 9px 10px; }
+#sendChat { padding: 8px 13px; background: #68391d; border-radius: 5px; font-weight: 600; }
+
+@media (min-width: 661px) and (max-height: 820px) {
+  main:has(#match:not([hidden])) { padding: 14px 0 36px; }
+  #pages:has(#match:not([hidden])) { padding: 22px 30px; }
+  .table { padding: 16px 0; }
+  .matchHead { padding-bottom: 10px; }
+  .seat { padding: 8px 12px; }
+}
+@media (max-width: 660px) {
+  main:has(#match:not([hidden])) { padding: 14px 0 44px; }
+  .table { display: flex; flex-direction: column; padding: 10px 0; gap: 12px; }
+  .matchHead { padding-bottom: 10px; }
+  #phase { font-size: clamp(18px, 5.25vw, 24px); text-wrap: balance; }
+  .roleFace { display: flex; align-items: center; gap: 16px; text-align: left; margin-top: 0; }
+  #handCard { flex: none; width: min(28%, 102px); margin: 0; }
+  #balance { display: block; margin: 3px 0 0; }
+  #match #roleName, #match h3 { font-size: 19px; }
+  #roleHint, #notice, #actionState { margin-top: 5px; font-size: 13px; }
+  #notice { margin: 0 0 9px; }
+  #seats { gap: 6px; }
+  .seat { padding: 7px 9px; }
+  .seat strong { font-size: 14px; }
+  #countdown { padding: 5px 8px; }
+  #decision { margin-top: 6px; }
+  #match .kicker { font-size: 10px; letter-spacing: .06em; }
+  #match .plank { font-size: 18px; }
+}
