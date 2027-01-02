@@ -15,11 +15,14 @@ function seatNote(player, hostId) {
 
 export default function Lobby({ room, player: me, online, error, onSend, onLeave }) {
   return (
-    <Panel title="Lobby" status="bottom">
+    <Panel title="Lobby" status="bottom" quietTitle>
       <RoomInvite code={room.code} />
       {room.phase === "preview" && me.role && <RoleTest key={room.turnId} role={me.role} endsAt={room.endsAt} />}
       <h2 className="lobby__heading">
-        Players {room.players.length} / {CAPACITY}
+        Players
+        <span className="lobby__count">
+          {room.players.length} / {CAPACITY}
+        </span>
       </h2>
       <ul className="roster">
         {room.players.map((player) => (

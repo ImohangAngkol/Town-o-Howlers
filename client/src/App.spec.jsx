@@ -204,6 +204,7 @@ async function openLobby(room, player) {
 
 const button = (name) => screen.queryByRole("button", { name });
 const bodyGuard = () => screen.getByRole("switch", { name: "Include the Body Guard" });
+const role = () => screen.queryByRole("combobox", { name: "Practice role" });
 const commands = () => socket.sent.map(({ event, payload }) => [event, payload]);
 
 test("How to Play shows the rules and gives the focus back", async () => {
@@ -243,7 +244,7 @@ test("the host switches the Body Guard and starts with bots", async () => {
     [EVENTS.settings, { bodyGuard: true }],
     [EVENTS.start, { fillBots: true }],
   ]);
-  expect(screen.queryByRole("radio")).toBeNull();
+  expect(role()).toBeNull();
 });
 
 test("a guest sees the setting locked and no start button", async () => {
@@ -257,10 +258,10 @@ test("a guest sees the setting locked and no start button", async () => {
 
 test("a solo host picks a role, and Body Guard turns its card on", async () => {
   await openLobby(solo());
-  expect(screen.getByRole("radio", { name: "Random" }).checked).toBe(true);
-  await act(async () => fireEvent.click(screen.getByRole("radio", { name: "Body Guard" })));
+  expect(role().value).toBe("");
+  await act(async () => fireEvent.change(role(), { target: { value: "Body Guard" } }));
   seat({ ...solo(), bodyGuard: true });
-  expect(screen.getByRole("radio", { name: "Body Guard" }).checked).toBe(true);
+  expect(role().value).toBe("Body Guard");
   await press("Play with Bots");
   expect(commands()).toEqual([
     [EVENTS.settings, { bodyGuard: true }],

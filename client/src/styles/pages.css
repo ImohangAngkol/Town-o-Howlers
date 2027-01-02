@@ -147,6 +147,20 @@
   outline: none;
 }
 
+/* Still read out and focused; the board itself starts with the room code. */
+.panel__title--quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.panel:has(.panel__title--quiet) {
+  gap: 10px;
+}
+
 .panel__hint {
   margin: 0;
   color: var(--faded);
@@ -256,30 +270,38 @@
 
 .lobby__code strong {
   display: block;
-  font-size: 32px;
-  line-height: 1.2;
-  letter-spacing: 0.15em;
+  font: 700 clamp(22px, 2.1vw, 27px) / 1.4 Consolas, monospace;
+  letter-spacing: 0.07em;
   color: var(--gold);
 }
 
 .lobby__heading {
+  display: flex;
+  justify-content: space-between;
   margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--stroke);
   font-size: 16px;
+}
+
+.lobby__count {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--faded);
 }
 
 .roster {
   margin: 0;
   padding: 0;
   list-style: none;
-  border-top: 1px solid var(--stroke);
 }
 
 .roster__seat {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--stroke);
+  padding: 5px 1px;
+  font-size: 15px;
 }
 
 .roster__seat--away .roster__name {
@@ -295,7 +317,8 @@
 .roster__note {
   flex: none;
   font-size: 14px;
-  color: var(--faded);
+  font-weight: 600;
+  color: var(--gold);
 }
 
 .confirm__question {
@@ -309,10 +332,17 @@
 }
 
 .invite {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: end;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
   gap: 4px 12px;
+}
+
+.invite__code {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
 }
 
 .invite__copy {
@@ -320,27 +350,22 @@
   place-items: center;
   width: var(--touch);
   height: var(--touch);
-  border: 1px solid #956044;
-  border-radius: 4px;
-  background: #110a08;
-  color: var(--cream);
+  margin-bottom: -4px;
+  border: 0;
+  background: none;
+  color: var(--gold);
 }
 
 .invite__copy:hover {
-  border-color: var(--gold);
-  color: var(--gold);
+  color: #fff;
 }
 
 .invite__copy:active {
   transform: translateY(2px);
 }
 
-.invite__status,
-.invite__link {
-  grid-column: 1 / -1;
-}
-
 .invite__status {
+  flex-basis: 100%;
   margin: 0;
   color: var(--faded);
 }
@@ -350,15 +375,12 @@
 }
 
 .invite__link {
-  display: flex;
-  align-items: center;
-  min-height: var(--touch);
-  overflow-wrap: anywhere;
-  color: var(--cream);
+  text-decoration: underline;
+  text-underline-offset: 4px;
 }
 
 .switch,
-.roles__choice {
+.roles {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -403,25 +425,26 @@
 }
 
 .switch input:disabled,
-.roles:disabled {
+.roles select:disabled {
   opacity: 0.6;
   cursor: default;
 }
 
 .roles {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  column-gap: var(--gap);
-  margin: 0;
-  padding: 0;
-  border: 0;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--faded);
 }
 
-.roles input {
-  width: 20px;
-  height: 20px;
-  margin: 0;
-  accent-color: var(--gold);
+.roles select {
+  min-height: var(--touch);
+  padding: 7px 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: #1c0e0a;
+  color: var(--cream);
+  font: 16px var(--font-body);
+  cursor: pointer;
 }
 
 .rules {

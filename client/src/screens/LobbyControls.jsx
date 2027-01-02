@@ -55,21 +55,23 @@ export default function LobbyControls({ room, isHost, online, onSend }) {
         />
       </label>
       {isHost && solo && (
-        <fieldset className="roles" disabled={locked}>
-          <legend>Practice role</legend>
-          {ROLES.map((name) => (
-            <label key={name} className="roles__choice">
-              <input type="radio" name="practice-role" checked={chosen === name} onChange={() => pickRole(name)} />
-              {name || "Random"}
-            </label>
-          ))}
-        </fieldset>
+        <label className="roles">
+          Practice role
+          <select value={chosen} disabled={locked} onChange={(event) => pickRole(event.target.value)}>
+            {ROLES.map((name) => (
+              <option key={name} value={name}>
+                {name || "Random"}
+              </option>
+            ))}
+          </select>
+        </label>
       )}
       {isHost && !testing && (
         <Plank disabled={locked || !everyoneHere || starting} onClick={start}>
           {full ? "Start Game" : "Play with Bots"}
         </Plank>
       )}
+      <p className="panel__hint panel__hint--after">{helpText(room, isHost)}</p>
       {isHost && (testing || room.players.length > 1) && (
         <Plank
           disabled={!online || (!testing && !everyoneHere)}
@@ -78,7 +80,6 @@ export default function LobbyControls({ room, isHost, online, onSend }) {
           {testing ? "End test" : "Test private roles"}
         </Plank>
       )}
-      <p className="panel__hint">{helpText(room, isHost)}</p>
     </>
   );
 }
