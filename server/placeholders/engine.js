@@ -1,13 +1,30 @@
-// Ronie's replacement point. All match data stays here on the server.
+// Einor. All match data stays here on the server.
 // Only publicView and playerView are sent to browsers.
 import { randomInt } from "node:crypto";
 import { CAPACITY, EVENTS } from "../../shared/contracts/events.js";
 
+// MVP economy constants keep abilities useful without allowing a player to
+// build an unlimited gold advantage. These values are intentionally exported
+// for future lobby configuration and balanced playtesting.
+export const RULES = Object.freeze({
+  startingGold: 3,
+  goldCap: 6,
+  survivalGold: 1,
+  correctVoteGold: 1,
+  seerInspectCost: 1,
+  hunterShotCost: 3,
+});
+
 const nightAction = { Werewolf: "attack", Seer: "inspect", "Body Guard": "protect" };
 
 export function deal(count, bodyGuard) {
-  const deck = ["Werewolf", "Seer", "Hunter", "Villager", "Villager",
-    bodyGuard ? "Body Guard" : "Villager"].slice(0, count);
+  if (count < 1 || count > CAPACITY) throw new Error("A deck needs between one and six seats.");
+
+  // The six-seat MVP uses one Werewolf and one of every always-on role.
+  // Optional roles fill the remaining spaces so the deck never contains
+  // duplicate special roles in the current six-seat implementation.
+  const deck = ["Werewolf", "Seer", "Hunter", "Villager",
+    bodyGuard ? "Body Guard" : "Villager", "Villager"].slice(0, count);
   for (let i = deck.length - 1; i > 0; i--) {
     const j = randomInt(i + 1);
     [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -25,7 +42,7 @@ function startGame(roster, { bodyGuard, practiceRole }) {
   }
   return {
     players: roster.map(({ id, name, bot }, i) => ({
-      id, name, bot: Boolean(bot), alive: true, role: deck[i], gold: 3,
+      id, name, bot: Boolean(bot), alive: true, role: deck[i], gold: RULES.startingGold,
       eliminatedRound: null, result: null,
     })),
     phase: "night", round: 1, moves: new Map(), eliminated: [], winner: null,
@@ -50,12 +67,14 @@ function act(game, actorId, event, data) {
   const [action] = allowed(game, actor);
   if (!action) return "You cannot act now or have already acted.";
   if (action === "chat") {
+    if (!data) return "Enter a message up to 200 characters.";
     if (event !== EVENTS.chat) return "Discussion is open for messages only.";
     if (typeof data.text !== "string" || !data.text.trim() || data.text.length > 200) {
       return "Enter a message up to 200 characters.";
     }
     return;
   }
+  if (!data) return "Choose a valid target.";
   if (action === "vote" ? event !== EVENTS.vote :
       action === "shoot" ? event !== EVENTS.hunter :
       event !== EVENTS.night || data.action !== action) return "Invalid action for this turn.";
@@ -64,8 +83,8 @@ function act(game, actorId, event, data) {
   if (!pass && (!target?.alive || (actor === target && action !== "protect"))) {
     return "Choose a valid living target.";
   }
-  if (action === "inspect") actor.gold -= 1;
-  if (action === "shoot" && !pass) actor.gold -= 3;
+  if (action === "inspect") actor.gold -= RULES.seerInspectCost;
+  if (action === "shoot" && !pass) actor.gold -= RULES.hunterShotCost;
   game.moves.set(actorId, { action, targetId: data.targetId });
 }
 
@@ -101,8 +120,19 @@ function resolveVote(game) {
   const high = Math.max(0, ...counts.values());
   const leaders = game.players.filter(p => counts.get(p.id) === high);
   if (leaders.length === 1) {
-    eliminate(game, leaders[0]);
-    game.notice = `${leaders[0].name} was voted out.`;
+    const eliminated = leaders[0];
+    eliminate(game, eliminated);
+    game.notice = `${eliminated.name} was voted out.`;
+
+    // A correct vote on a Werewolf is rewarded, but not when the vote is
+    // tied. The gold cap prevents the economy from creating a snowball.
+    if (eliminated.role === "Werewolf") {
+      for (const [voterId, move] of game.moves) {
+        if (move.targetId !== eliminated.id) continue;
+        const voter = game.players.find(p => p.id === voterId);
+        if (voter?.alive) voter.gold = Math.min(RULES.goldCap, voter.gold + RULES.correctVoteGold);
+      }
+    }
   } else {
     game.notice = high ? "The vote was tied. Nobody was removed." : "No votes were cast.";
   }
@@ -128,7 +158,9 @@ function afterElimination(game) {
   } else if (game.phase === "morning") {
     game.phase = "discussion";
   } else {
-    for (const p of living) p.gold++;
+    // Survival income is paid once at the end of a completed voted round.
+    // This makes role abilities predictable and avoids phase-timer farming.
+    for (const p of living) p.gold = Math.min(RULES.goldCap, p.gold + RULES.survivalGold);
     for (const p of game.players) p.result = null;
     game.round++;
     game.phase = "night";

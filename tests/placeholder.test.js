@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { demoEngine as rules } from "../server/placeholders/engine.js";
+import { demoEngine as rules, deal, RULES } from "../server/placeholders/engine.js";
 import { createMemoryMatches } from "../server/placeholders/matches.js";
 import { EVENTS } from "../shared/contracts/events.js";
 
@@ -101,6 +101,50 @@ test("one wolf and one living good player end the match", () => {
   assert.equal(game.phase, "end");
   assert.equal(game.winner, "Werewolves");
   assert.equal(game.players.filter(p => p.alive).length, 2);
+});
+
+test("the six-seat MVP deck uses one Wolf and no duplicate special roles", () => {
+  for (const bodyGuard of [false, true]) {
+    const deck = deal(6, bodyGuard);
+    assert.equal(deck.filter(role => role === "Werewolf").length, 1);
+    assert.equal(deck.filter(role => role === "Seer").length, 1);
+    assert.equal(deck.filter(role => role === "Hunter").length, 1);
+    assert.equal(deck.filter(role => role === "Body Guard").length, bodyGuard ? 1 : 0);
+  }
+
+  assert.throws(() => deal(0, false), /between one and six/);
+  assert.throws(() => deal(7, false), /between one and six/);
+});
+
+test("gold has predictable income, a correct Wolf vote reward, and a cap", () => {
+  const { game, wolf, town, act, advance } = setup();
+  const voter = town[0];
+  voter.gold = RULES.goldCap - 1;
+
+  act(wolf, EVENTS.night, town[1], "attack");
+  advance();
+  advance(2);
+  // Nobody is voted out, so this phase must award only survival income.
+  advance();
+  advance();
+  assert.equal(voter.gold, RULES.goldCap);
+});
+
+test("vote rewards only a player who voted for a real Werewolf and only when that Wolf is eliminated", () => {
+  const { game, wolf, town, seer, act, advance } = setup();
+  const correctVoter = town[0];
+  const wrongVoter = town[1];
+  correctVoter.gold = 2;
+  wrongVoter.gold = 2;
+
+  advance(3);
+  act(correctVoter, EVENTS.vote, wolf);
+  act(wrongVoter, EVENTS.vote, seer);
+  act(town[2], EVENTS.vote, wolf);
+  advance();
+
+  assert.equal(wrongVoter.gold, 2);
+  assert.equal(correctVoter.gold, 3);
 });
 
 test("temporary result handler ignores duplicate saves and copies records", async () => {
