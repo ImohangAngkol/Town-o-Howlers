@@ -19,7 +19,6 @@ export default function Match({ room, player: me, online, error, onSend, onLeave
     <div className="page page--match">
       <main className="match wood">
         <PhaseHeader room={room} />
-        {room.notice && <p className="match__notice">{room.notice}</p>}
         <div className="match__body">
           <PrivateCard key={`card-${room.turnId}`} role={me.role} covered={covered} onCoveredChange={setCovered}>
             <p className="private-card__gold">{me.gold} gold</p>
@@ -30,18 +29,24 @@ export default function Match({ room, player: me, online, error, onSend, onLeave
               </p>
             )}
           </PrivateCard>
+          {room.notice && <p className="match__notice">{room.notice}</p>}
           <Table key={`turn-${room.turnId}`} room={room} player={me} covered={covered} online={online} onSend={onSend} />
         </div>
         <InlineError>{error}</InlineError>
-        <ConfirmButton
-          label={over ? "Leave Room" : "Leave Match"}
-          question={over ? "Leave this room?" : "Leave this match? A bot takes your seat."}
-          confirmLabel="Leave"
-          cancelLabel="Stay"
-          onConfirm={onLeave}
-        />
-        {connection}
+        <div className="match__foot">
+          <ConfirmButton
+            label={over ? "Leave Room" : "Leave Match"}
+            question={over ? "Leave this room?" : "Leave this match? A bot takes your seat."}
+            confirmLabel="Leave"
+            cancelLabel="Stay"
+            onConfirm={onLeave}
+          />
+          {connection}
+        </div>
       </main>
+      <footer className="menu__credit">
+        Art by <b>Abby</b>
+      </footer>
     </div>
   );
 }

@@ -4,17 +4,30 @@
   margin: auto;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: clamp(18px, 3vw, 36px);
+  gap: 12px;
+  padding: clamp(18px, 3vw, 30px) clamp(18px, 3vw, 36px);
   background: linear-gradient(145deg, #341d15f7, #190f0ef7 70%);
 }
 
 .page--match {
-  padding-inline: 3vw;
+  padding: 30px 3vw 56px;
 }
 
-.match .confirm__open {
-  align-self: flex-start;
+/* Leave on the left, connection on the right, on one line as in the preview. */
+.match__foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--gap);
+}
+
+.match__foot .confirm {
+  flex-basis: 100%;
+}
+
+.match__foot .connection {
+  margin-left: auto;
 }
 
 .match__head {
@@ -28,7 +41,10 @@
 
 .match__info {
   margin: 0;
-  font-size: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
   color: var(--faded);
 }
 
@@ -60,10 +76,21 @@
 .match__body {
   display: grid;
   grid-template-columns: minmax(190px, 1fr) minmax(0, 2fr);
+  grid-template-rows: auto 1fr;
   align-items: start;
-  gap: 24px;
+  gap: var(--gap) 24px;
   padding-bottom: 16px;
   border-bottom: 1px solid var(--stroke);
+}
+
+/* The card keeps the left column; the notice and the table stack beside it. */
+.match__body > .private-card {
+  grid-row: 1 / span 2;
+}
+
+.match__body > .match__notice,
+.match__body > .match__table {
+  grid-column: 2;
 }
 
 .match__body .private-card {
@@ -72,7 +99,7 @@
 }
 
 .match__body .private-card__face {
-  width: clamp(130px, 24svh, 215px);
+  width: clamp(130px, 23svh, 215px);
 }
 
 .match__body .private-card__text {
@@ -81,7 +108,7 @@
 
 .private-card__details {
   display: grid;
-  gap: 8px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -175,6 +202,12 @@
   text-align: center;
 }
 
+.action-bar .plank {
+  width: min(100%, 340px);
+  font-size: clamp(18px, 1.6vw, 24px);
+  justify-self: center;
+}
+
 .match__save {
   margin: 0;
   font-size: 14px;
@@ -187,10 +220,50 @@
   overflow-wrap: anywhere;
 }
 
+/* One line for the role and its toggle, so the table fits one desktop screen. */
+@media (min-width: 769px) {
+  .match__body .private-card {
+    gap: 6px;
+  }
+
+  .match__body .private-card__text {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    column-gap: 10px;
+  }
+
+  .match__body .private-card__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .match__body .private-card__toggle {
+    border: 0;
+    background: none;
+    color: var(--gold);
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+
 @media (max-width: 768px) {
   .match__body {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
     gap: 16px;
+  }
+
+  .match__body > .private-card,
+  .match__body > .match__notice,
+  .match__body > .match__table {
+    grid-row: auto;
+    grid-column: auto;
   }
 
   .match__body .private-card {
@@ -219,7 +292,7 @@
 }
 
 .chat__log {
-  height: clamp(160px, 30svh, 280px);
+  height: clamp(105px, 14svh, 180px);
   overflow-y: auto;
   padding: 8px 12px;
   border: 1px solid var(--stroke);
