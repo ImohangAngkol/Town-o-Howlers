@@ -15,7 +15,7 @@ function seatNote(player, hostId) {
 
 export default function Lobby({ room, player: me, online, error, onSend, onLeave }) {
   return (
-    <Panel title="Lobby">
+    <Panel title="Lobby" status="bottom">
       <RoomInvite code={room.code} />
       {room.phase === "preview" && me.role && <RoleTest key={room.turnId} role={me.role} endsAt={room.endsAt} />}
       <h2 className="lobby__heading">

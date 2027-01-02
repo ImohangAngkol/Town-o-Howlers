@@ -47,13 +47,22 @@ export default function SeatForm({ joining, invite = "", busy, error, onEnter, o
 
   const title = joining ? "Join Room" : "Create Room";
   return (
-    <Panel title={title} onBack={onBack} backDisabled={busy}>
-      <p className="panel__hint">
-        {joining
-          ? "Enter the six-character code from the host."
-          : "Create a room, then give its code to your friends."}
-      </p>
+    <Panel title={title} onBack={onBack} backDisabled={busy} status="corner">
       <form className="seat-form" onSubmit={submit} noValidate>
+        <label className="field">
+          <span>Player name</span>
+          <input
+            ref={nameInput}
+            className="field__input"
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            placeholder="Your nickname"
+            autoComplete="nickname"
+            readOnly={busy}
+            aria-invalid={problem?.field === "name"}
+            aria-describedby="seat-error"
+          />
+        </label>
         {joining && (
           <label className="field">
             <span>Room code</span>
@@ -62,6 +71,7 @@ export default function SeatForm({ joining, invite = "", busy, error, onEnter, o
               className="field__input field__input--code"
               value={code}
               onChange={(event) => setCode(event.target.value.toUpperCase())}
+              placeholder="6 characters"
               maxLength={CODE_LENGTH}
               autoComplete="off"
               autoCapitalize="characters"
@@ -72,24 +82,16 @@ export default function SeatForm({ joining, invite = "", busy, error, onEnter, o
             />
           </label>
         )}
-        <label className="field">
-          <span>Your name</span>
-          <input
-            ref={nameInput}
-            className="field__input"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            autoComplete="nickname"
-            readOnly={busy}
-            aria-invalid={problem?.field === "name"}
-            aria-describedby="seat-error"
-          />
-        </label>
         <InlineError id="seat-error">{problem?.message ?? error}</InlineError>
         <Plank type="submit" disabled={busy}>
           {busy ? "Connecting" : title}
         </Plank>
       </form>
+      <p className="panel__hint panel__hint--after">
+        {joining
+          ? "Enter the six-character code from the host."
+          : "Playing solo? You can fill the other seats with bots."}
+      </p>
     </Panel>
   );
 }

@@ -60,6 +60,9 @@ test("shows the title and the five menu buttons over the painting", async () => 
   const labels = screen.getAllByRole("button").map((button) => button.textContent);
   expect(labels).toEqual(["Create Room", "Join Room", "How to Play", "Role Cards", "Settings"]);
   expect(container.querySelector("img").getAttribute("src")).toBe("/images/menu.png");
+  // As in the preview, the menu carries no connection label; the forms do.
+  expect(screen.queryByText("Server online")).toBeNull();
+  await press("Create Room");
   expect(screen.getByText("Server online")).toBeTruthy();
 });
 
@@ -101,7 +104,7 @@ test("shows an inline error when full screen is refused", async () => {
 test("creating a room leads to the lobby on one connection", async () => {
   await open();
   await press("Create Room");
-  fill("Your name", "Andrew");
+  fill("Player name", "Andrew");
   await press("Create Room");
   seat();
   expect(heading()).toBe("Lobby");
@@ -117,7 +120,7 @@ test("an empty name is refused here and gets the focus", async () => {
   await press("Create Room");
   await press("Create Room");
   expect(screen.getByRole("alert").textContent).toBe("Use a name between 1 and 20 characters.");
-  expect(document.activeElement).toBe(screen.getByLabelText("Your name"));
+  expect(document.activeElement).toBe(screen.getByLabelText("Player name"));
   expect(request.mock.calls.every(([path]) => path === "/health")).toBe(true);
 });
 
@@ -125,13 +128,13 @@ test("an unknown room shows the server's message and focuses the code", async ()
   await open();
   await press("Join Room");
   fill("Room code", "zzzzzz");
-  fill("Your name", "Julz");
+  fill("Player name", "Julz");
   request.mockResolvedValue(jsonResponse(404, { error: "Room not found. Check the six-character code." }));
   await press("Join Room");
   expect(request.mock.lastCall[0]).toBe("/rooms/ZZZZZZ/join");
   expect(screen.getByRole("alert").textContent).toMatch(/Room not found/);
   expect(document.activeElement).toBe(screen.getByLabelText("Room code"));
-  expect(screen.getByLabelText("Your name").value).toBe("Julz");
+  expect(screen.getByLabelText("Player name").value).toBe("Julz");
 });
 
 test("an invite link opens Join with the code filled in", async () => {

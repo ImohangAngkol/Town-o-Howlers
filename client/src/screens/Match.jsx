@@ -1,15 +1,17 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
 import { CARDS } from "../../../shared/contracts/cards.js";
 import PhaseHeader from "../match/PhaseHeader.jsx";
 import PrivateCard from "../match/PrivateCard.jsx";
 import Turn from "../match/Turn.jsx";
 import ConfirmButton from "../ui/ConfirmButton.jsx";
 import InlineError from "../ui/InlineError.jsx";
+import { StatusContext } from "../ui/StatusContext.js";
 import End from "./End.jsx";
 
 // The Hide choice lasts for the whole match. Everything else is redone each turn.
 export default function Match({ room, player: me, online, error, onSend, onLeave }) {
   const [covered, setCovered] = useState(false);
+  const connection = useContext(StatusContext);
   const over = room.phase === "end";
   const Table = over ? End : Turn;
 
@@ -38,6 +40,7 @@ export default function Match({ room, player: me, online, error, onSend, onLeave
           cancelLabel="Stay"
           onConfirm={onLeave}
         />
+        {connection}
       </main>
     </div>
   );

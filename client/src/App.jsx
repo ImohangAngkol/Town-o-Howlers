@@ -10,6 +10,7 @@ import Settings from "./screens/Settings.jsx";
 import { useSession } from "./session/useSession.js";
 import ConnectionStatus from "./ui/ConnectionStatus.jsx";
 import Scene from "./ui/Scene.jsx";
+import { StatusContext } from "./ui/StatusContext.js";
 
 function inviteCode() {
   return (new URLSearchParams(window.location.search).get("room") ?? "").toUpperCase().slice(0, 6);
@@ -88,8 +89,9 @@ export default function App({ session }) {
   return (
     <>
       <Scene shade={shade()} />
-      <ConnectionStatus status={status} serverOnline={serverOnline} />
-      {screen()}
+      <StatusContext value={<ConnectionStatus status={status} serverOnline={serverOnline} />}>
+        {screen()}
+      </StatusContext>
     </>
   );
 }
