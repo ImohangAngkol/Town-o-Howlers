@@ -1,0 +1,481 @@
+.page {
+  position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  display: flex;
+  padding: 56px 16px 48px;
+}
+
+/* The artist's credit stays in the corner, as on the menu. */
+.page .menu__credit {
+  position: absolute;
+  right: 3.3vw;
+  bottom: 16px;
+  margin: 0;
+}
+
+/* Forms and lobby stand left of centre, so the painting stays in view. */
+.page--side {
+  padding-inline: 0;
+}
+
+.column {
+  width: min(42vw, 485px);
+  margin: auto auto auto max(2vw, calc(22.5vw - 242px));
+}
+
+.column__logo {
+  display: block;
+  width: min(79%, 37svh);
+  height: auto;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 8px 10px #100606bb);
+}
+
+/* The framed wooden board behind forms, the lobby and the match. */
+.wood {
+  background: linear-gradient(155deg, #301a12ed, #180e0bfd 78%, #27120cf7);
+  border: 2px solid var(--wood-edge);
+  border-radius: 6px 9px 5px 10px;
+  outline: 4px solid #180d09c4;
+  box-shadow:
+    inset 0 0 0 5px #160d09,
+    inset 0 0 0 6px #98563161,
+    0 14px 44px #0802048c;
+}
+
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px clamp(18px, 2vw, 35px) 24px;
+}
+
+.text-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: var(--touch);
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.text-link:enabled:hover {
+  color: #fff;
+}
+
+.text-link:enabled:active {
+  transform: translateY(2px);
+}
+
+.text-link:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.panel__back {
+  align-self: flex-start;
+  margin-bottom: -12px;
+}
+
+.confirm__open {
+  align-self: center;
+}
+
+.panel .confirm__question {
+  text-align: center;
+}
+
+.panel .plank {
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 340px);
+  font-size: clamp(18px, 1.6vw, 24px);
+}
+
+/* Without min-width the board height forces each one too wide for a phone. */
+.confirm__choices .plank,
+.panel .confirm__choices .plank {
+  width: 100%;
+  min-width: 0;
+}
+
+@media (max-aspect-ratio: 4/3) {
+  .column {
+    width: clamp(360px, 46vw, 460px);
+    margin-left: 3vw;
+  }
+}
+
+@media (max-aspect-ratio: 7/10), (max-width: 660px) and (orientation: portrait) {
+  .column {
+    width: min(90vw, 440px);
+    margin: auto;
+  }
+
+  .column__logo {
+    width: min(74%, 30svh);
+  }
+}
+
+@media (orientation: landscape) and (max-height: 540px) {
+  .column {
+    width: max(325px, 48vw);
+    margin-left: 3vw;
+  }
+
+  .column__logo {
+    display: none;
+  }
+}
+
+.panel__title {
+  margin: 0;
+  font: 700 clamp(24px, 2.2vw, 34px) / 1.22 var(--font-display);
+  color: var(--cream);
+  text-wrap: balance;
+}
+
+/* The heading only takes focus from scripts, so it needs no ring. */
+.panel__title:focus {
+  outline: none;
+}
+
+/* Still read out and focused; the board itself starts with the room code. */
+.panel__title--quiet {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.panel:has(.panel__title--quiet) {
+  gap: 10px;
+}
+
+.panel__hint {
+  margin: 0;
+  color: var(--faded);
+}
+
+.panel__hint--after {
+  font-size: 14px;
+  text-align: center;
+}
+
+.connection {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  color: var(--faded);
+}
+
+/* Level with the "Back to Menu" link. */
+.panel__status {
+  position: absolute;
+  top: 32px;
+  right: 25px;
+}
+
+/* Wide letter spacing suits a typed code, not its placeholder. */
+.field__input--code::placeholder {
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.field__input::placeholder {
+  color: var(--faded);
+  opacity: 0.75;
+}
+
+/* Orange while waiting or away, green once connected. */
+.connection::before,
+.roster__seat::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--away);
+}
+
+.connection--good::before,
+.roster__seat:not(.roster__seat--away)::before {
+  background: var(--present);
+  box-shadow: 0 0 9px #d8e6815e;
+}
+
+.error {
+  margin: 0;
+  color: var(--alert);
+}
+
+.error:empty {
+  display: none;
+}
+
+.plank:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.seat-form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.field__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 1px solid #956044;
+  border-radius: 4px;
+  background: #110a08;
+  color: var(--cream);
+}
+
+.field__input[aria-invalid="true"] {
+  border-color: var(--alert);
+}
+
+.field__input--code {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.lobby__code {
+  margin: 0;
+}
+
+.lobby__code strong {
+  display: block;
+  font: 700 clamp(22px, 2.1vw, 27px) / 1.4 Consolas, monospace;
+  letter-spacing: 0.07em;
+  color: var(--gold);
+}
+
+.lobby__heading {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--stroke);
+  font-size: 16px;
+}
+
+.lobby__count {
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--faded);
+}
+
+.roster {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.roster__seat {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 5px 1px;
+  font-size: 15px;
+}
+
+.roster__seat--away .roster__name {
+  color: var(--faded);
+}
+
+.roster__name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.roster__note {
+  flex: none;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--gold);
+}
+
+.confirm__question {
+  margin: 0 0 12px;
+}
+
+.confirm__choices {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--gap);
+}
+
+.invite {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+
+.invite__code {
+  display: flex;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.invite__copy {
+  display: grid;
+  place-items: center;
+  width: var(--touch);
+  height: var(--touch);
+  margin-bottom: -4px;
+  border: 0;
+  background: none;
+  color: var(--gold);
+}
+
+.invite__copy:hover {
+  color: #fff;
+}
+
+.invite__copy:active {
+  transform: translateY(2px);
+}
+
+.invite__status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--faded);
+}
+
+.invite__status:empty {
+  display: none;
+}
+
+.invite__link {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.switch,
+.roles {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--touch);
+  cursor: pointer;
+}
+
+.switch {
+  justify-content: space-between;
+}
+
+.switch input {
+  appearance: none;
+  flex: none;
+  width: 52px;
+  height: 30px;
+  margin: 0;
+  padding: 2px;
+  border: 2px solid var(--wood-edge);
+  border-radius: 15px;
+  background: var(--shade);
+  cursor: pointer;
+}
+
+.switch input::before {
+  content: "";
+  display: block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--faded);
+  transition: transform 0.15s;
+}
+
+.switch input:checked {
+  border-color: var(--gold);
+}
+
+.switch input:checked::before {
+  background: var(--gold);
+  transform: translateX(22px);
+}
+
+.switch input:disabled,
+.roles select:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.roles {
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--faded);
+}
+
+.roles select {
+  min-height: var(--touch);
+  padding: 7px 9px;
+  border: 1px solid var(--stroke);
+  border-radius: 4px;
+  background: #1c0e0a;
+  color: var(--cream);
+  font: 16px var(--font-body);
+  cursor: pointer;
+}
+
+.rules {
+  margin: 0;
+}
+
+.rules--note {
+  padding-top: 12px;
+  border-top: 1px solid var(--stroke);
+  color: var(--faded);
+}
+
+html.still .switch input::before {
+  transition: none;
+}
+
+.settings {
+  display: grid;
+}
+
+.settings .switch {
+  padding: 6px 0;
+  border-top: 1px solid var(--stroke);
+  font-weight: 600;
+}
+
+.settings .switch:has(:disabled) {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.settings .switch input:disabled {
+  opacity: 1;
+}
