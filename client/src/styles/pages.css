@@ -1,8 +1,17 @@
 .page {
+  position: relative;
   min-height: 100svh;
   min-height: 100dvh;
   display: flex;
-  padding: 56px 16px 24px;
+  padding: 56px 16px 48px;
+}
+
+/* The artist's credit stays in the corner, as on the menu. */
+.page .menu__credit {
+  position: absolute;
+  right: 3.3vw;
+  bottom: 16px;
+  margin: 0;
 }
 
 /* Forms and lobby stand left of centre, so the painting stays in view. */
@@ -217,13 +226,18 @@
   gap: 6px;
 }
 
+.field label {
+  font-size: 15px;
+  font-weight: 600;
+}
+
 .field__input {
   width: 100%;
   min-height: 48px;
   padding: 8px 12px;
-  border: 2px solid var(--wood-edge);
-  border-radius: 6px;
-  background: var(--shade);
+  border: 1px solid #956044;
+  border-radius: 4px;
+  background: #110a08;
   color: var(--cream);
 }
 
@@ -232,7 +246,7 @@
 }
 
 .field__input--code {
-  letter-spacing: 0.2em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
 }
 
@@ -306,9 +320,9 @@
   place-items: center;
   width: var(--touch);
   height: var(--touch);
-  border: 2px solid var(--wood-edge);
-  border-radius: 6px;
-  background: var(--shade);
+  border: 1px solid #956044;
+  border-radius: 4px;
+  background: #110a08;
   color: var(--cream);
 }
 

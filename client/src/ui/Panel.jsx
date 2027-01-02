@@ -29,6 +29,9 @@ export default function Panel({ title, onBack, backDisabled, status, children })
           {status === "bottom" && connection}
         </div>
       </main>
+      <footer className="menu__credit">
+        Art by <b>Abby</b>
+      </footer>
     </div>
   );
 }
