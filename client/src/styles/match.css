@@ -220,43 +220,47 @@
   overflow-wrap: anywhere;
 }
 
-/* One line for the role and its toggle, so the table fits one desktop screen. */
+/* The role name and a text toggle share one line, so the table fits one screen. */
+.match__body .private-card__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.match__body .private-card__toggle {
+  border: 0;
+  background: none;
+  color: var(--gold);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.match__body .private-card__text {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 10px;
+}
+
 @media (min-width: 769px) {
   .match__body .private-card {
     gap: 6px;
   }
 
   .match__body .private-card__text {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
-    column-gap: 10px;
-  }
-
-  .match__body .private-card__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .match__body .private-card__toggle {
-    border: 0;
-    background: none;
-    color: var(--gold);
-    font-size: 14px;
-    font-weight: 600;
   }
 }
 
+/* On phones the role, gold and hint sit beside the card, as in the preview. */
 @media (max-width: 768px) {
   .match__body {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
-    gap: 16px;
+    gap: 12px;
   }
 
   .match__body > .private-card,
@@ -267,21 +271,51 @@
   }
 
   .match__body .private-card {
-    flex-direction: row;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+    align-items: start;
+    gap: 4px 16px;
     text-align: left;
   }
 
   .match__body .private-card__face {
+    grid-row: 1 / span 2;
     width: 84px;
   }
 
   .match__body .private-card__text {
-    justify-items: start;
+    justify-content: space-between;
   }
 
   .private-card__details {
-    flex-basis: 100%;
+    grid-column: 2;
+  }
+}
+
+/* Tighter on narrow phones, with the preview's spacing. Seats stay easy to tap. */
+@media (max-width: 660px) {
+  .page--match {
+    padding-top: 14px;
+    padding-bottom: 44px;
+  }
+
+  .match {
+    padding: 18px;
+  }
+
+  .match__phase {
+    font-size: clamp(18px, 5.25vw, 24px);
+    text-wrap: balance;
+  }
+
+  .seats {
+    gap: 6px;
+  }
+
+  .seat {
+    min-height: 48px;
+    padding: 6px 9px;
   }
 }
 

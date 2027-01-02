@@ -57,6 +57,13 @@ export default function Turn({ room, player: me, covered, online, onSend }) {
       <h2 id="table-title" className="match__prompt">
         {entry?.prompt ?? (talking ? "Village chat" : "The village")}
       </h2>
+      <SeatGrid
+        players={room.players}
+        meId={me.id}
+        canPick={entry && online && !sending ? (seat) => seat.alive && (entry.self || seat.id !== me.id) : undefined}
+        selected={selected}
+        onPick={setSelected}
+      />
       {talking && (
         <Chat
           messages={room.chat ?? []}
@@ -66,13 +73,6 @@ export default function Turn({ room, player: me, covered, online, onSend }) {
           onSend={onSend}
         />
       )}
-      <SeatGrid
-        players={room.players}
-        meId={me.id}
-        canPick={entry && online && !sending ? (seat) => seat.alive && (entry.self || seat.id !== me.id) : undefined}
-        selected={selected}
-        onPick={setSelected}
-      />
       <ActionBar
         label={entry?.label}
         disabled={!online || sending || !target}
